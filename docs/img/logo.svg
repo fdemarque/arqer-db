@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64">
+  <!-- Logo do Arqer DB: o ícone e o nome. -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0b0b0b" stroke="#2b2b2b" stroke-width="3"/>
+  <path fill="#ff6b1a" d="M32 8.5 54 54.5H43.6L32 29.2 20.4 54.5H10Z"/>
+  <ellipse cx="32" cy="42.5" rx="11.5" ry="4" fill="#0b0b0b" stroke="#ff6b1a" stroke-width="3.2"/>
+  <text x="80" y="45" font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.5"><tspan fill="#8f8f8f">arqer</tspan><tspan fill="#ff6b1a" dx="10">db</tspan></text>
+</svg>

@@ -1,17 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3b82f6"/>
-      <stop offset="1" stop-color="#1e2a78"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <g stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <ellipse cx="60" cy="34" rx="31" ry="12" fill="#fff" fill-opacity=".2"/>
-    <path d="M29 34v24c0 6.6 13.9 12 31 12s31-5.4 31-12V34"/>
-    <path d="M29 58v24c0 6.6 13.9 12 31 12s31-5.4 31-12V58"/>
-  </g>
-  <circle cx="94" cy="94" r="23" fill="#22c55e" stroke="#1e2a78" stroke-width="5"/>
-  <path d="M85 84l11 10-11 10" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M99 104h7" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Arqer DB: um "A" em forma de ponta de flecha; a barra do A é o disco de um banco de dados. -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0b0b0b" stroke="#2b2b2b" stroke-width="3"/>
+  <path fill="#ff6b1a" d="M32 8.5 54 54.5H43.6L32 29.2 20.4 54.5H10Z"/>
+  <ellipse cx="32" cy="42.5" rx="11.5" ry="4" fill="#0b0b0b" stroke="#ff6b1a" stroke-width="3.2"/>
 </svg>

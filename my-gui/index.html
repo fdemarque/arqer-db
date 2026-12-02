@@ -3,23 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>my — MySQL</title>
+<meta name="color-scheme" content="dark">
+<title>Arqer DB</title>
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <style>
-:root{--bg:#fff;--bg2:#f4f5f7;--bg3:#e9ebef;--fg:#1c2330;--mut:#6b7585;--line:#d9dde4;--acc:#2f6fed;--accfg:#fff;--err:#c62828;--ok:#2e9e5b;--warn:#c77d00;--sel:#dbe7ff;--nul:#98a1b0;--zebra:#f9fafb;--tk:#b5179e;--ts:#2e7d32;--tn:#b45309;--tc:#8a94a3;--tf:#0369a1;--ti:#8a5a00}
-@media (prefers-color-scheme:dark){:root{--bg:#14171c;--bg2:#1b1f26;--bg3:#262c36;--fg:#e4e8ee;--mut:#8b95a5;--line:#2c323c;--acc:#5b92ff;--accfg:#0b1220;--err:#ff7b72;--ok:#4cc38a;--warn:#e3a33b;--sel:#26385e;--nul:#5f6877;--zebra:#171b21;--tk:#ff79c6;--ts:#a5d6a7;--tn:#f2a65a;--tc:#6b7585;--tf:#7dcfff;--ti:#e0af68}}
+/* Visual do Arqer DB: neutro, preto com destaque em laranja fluorescente. Só tema escuro. */
+:root{--bg:#0a0a0a;--bg2:#141414;--bg3:#1c1c1c;--fg:#f5f5f5;--mut:#8f8f8f;--line:#272727;--acc:#ff6b1a;--accfg:#1a0800;--logo:#ff6b1a;--err:#ff5449;--ok:#2ac36e;--okfg:#001506;--warn:#ffc53d;--sel:#2c1709;--nul:#5c5c5c;--zebra:#101010;--tk:#ff8a3d;--ts:#2ac36e;--tn:#ffd166;--tc:#787878;--tf:#9aacc9;--ti:#ffb4ab;--r:8px}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 .mono,table.g,.kv,.q{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Menlo,monospace;font-size:13px}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header b.logo{font-size:15px;letter-spacing:.5px;margin-right:4px}
-select,input,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+header .logo{display:inline-flex;align-items:center;gap:8px;margin:0 6px 0 2px;color:#9a9a9a;font:700 17px "Segoe UI",system-ui,sans-serif;letter-spacing:-.2px;white-space:nowrap}
+header .logo b{color:var(--logo);font-weight:700;margin-left:4px}
+header .logo img{width:31px;height:31px;display:block}
+select,input,button{font:inherit;color:var(--fg);background:#ffffff0a;border:1px solid var(--line);border-radius:var(--r);padding:5px 9px}
+select option{background:var(--bg2)}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
 button{cursor:pointer;background:var(--bg3)}
 button:hover{border-color:var(--acc)}
-button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600}
+button.pri{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:600;border-radius:100px;padding-inline:14px}
+button.pri:hover{background:#ff8a3d;border-color:#ff8a3d}
 button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
 kbd{font:11px ui-monospace,monospace;background:var(--bg3);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 button.pri kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.8}
@@ -43,9 +47,9 @@ aside{background:var(--bg2);display:flex;flex-direction:column;min-height:0}
 #cnt{padding:4px 10px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 #work{flex:1;display:flex;flex-direction:column;min-width:0}
 #tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--bg2);overflow-x:auto;flex:none}
-.tab{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:6px 6px 0 0;cursor:pointer;color:var(--mut);white-space:nowrap;max-width:240px}
+.tab{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:var(--r) var(--r) 0 0;cursor:pointer;color:var(--mut);white-space:nowrap;max-width:240px}
 .tab .tt{display:flex;flex-direction:column;min-width:0;overflow:hidden;line-height:1.2;gap:1px}
-.tab .tn{overflow:hidden;text-overflow:ellipsis}
+.tab .tn{overflow:hidden;text-overflow:ellipsis;color:inherit}
 .tab .ta{font-size:10px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .tab:hover{background:var(--bg3)}
 .tab.on{background:var(--bg);color:var(--fg);box-shadow:inset 0 2px 0 var(--acc)}
@@ -68,8 +72,7 @@ body.resizing{cursor:row-resize;user-select:none}
 #ed .cm-cursor{border-left-color:var(--fg)}
 #ed .cm-content ::selection{background:var(--sel)}
 .tk{color:var(--tk)}.ts{color:var(--ts)}.tn{color:var(--tn)}.tc{color:var(--tc)}.tf{color:var(--tf)}.ti{color:var(--ti)}
-:root{--tb:#00796b}
-@media (prefers-color-scheme:dark){:root{--tb:#5fd3c3}}
+:root{--tb:#cfcfcf}
 #ed .cm-content .tb,#ed .cm-content .tb *{color:var(--tb)}
 #ac{position:fixed;display:none;z-index:60;min-width:260px;max-width:520px;max-height:288px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px #0006;padding:3px}
 .ai{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:5px;cursor:pointer;white-space:nowrap}
@@ -77,7 +80,7 @@ body.resizing{cursor:row-resize;user-select:none}
 .ai .lb{font-family:ui-monospace,monospace;font-size:13px}
 .ai small{margin-left:auto;padding-left:14px;opacity:.65;font-size:11.5px;overflow:hidden;text-overflow:ellipsis}
 .ic{flex:none;width:18px;height:18px;border-radius:4px;font:700 11px/18px ui-monospace,monospace;text-align:center;color:#fff}
-.ic.table{background:#2e8b8b}.ic.col{background:#4a7bd8}.ic.kw{background:#a04fb5}.ic.fn{background:#c47a1a}.ic.db{background:#5c6b7a}
+.ic.table{background:#c2410c}.ic.col{background:#41546d}.ic.kw{background:#4a4a4a}.ic.fn{background:#904d00}.ic.db{background:#4d4d4d}
 .sh{display:flex;align-items:center;gap:4px;padding-right:8px}
 .sh input{flex:1;min-width:0}
 .sh button{padding:3px 8px}
@@ -129,7 +132,7 @@ table.g td.can-edit{cursor:text}
 #rec{width:360px;border-left:1px solid var(--line);overflow:auto;display:none}
 #rec.show{display:flex}
 #rec .rh button{margin-left:auto;padding:0 8px;border:0;background:transparent}
-dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;width:min(820px,92vw);max-height:80vh;padding:0;margin:auto}
+dialog{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);width:min(820px,92vw);max-height:80vh;padding:0;margin:auto}
 dialog::backdrop{background:#0008}
 dialog input{width:calc(100% - 24px);margin:12px}
 #kd h3{margin:0;padding:14px 16px 4px;font-size:15px}
@@ -187,10 +190,9 @@ tr.more td{text-align:center;color:var(--mut);background:var(--bg2)!important;cu
 #toast.on{opacity:.92}
 #ver{font-size:12px;color:var(--mut);background:transparent;border:0;padding:0 4px;cursor:pointer}
 #ver:hover{color:var(--fg)}
-#upd{background:var(--ok);border-color:var(--ok);color:#fff}
+#upd{background:var(--ok);border-color:var(--ok);color:var(--okfg)}
 /* plano de execução (Visual Explain) */
-:root{--a-blue:#2f6fed;--a-green:#23905a;--a-yellow:#a98a00;--a-orange:#dd6f00;--a-red:#d23a3a;--a-gray:#6f7a8a;--pv-edge:#a3abb8;--pv-node:#fff;--pv-hot:#e79a9a}
-@media (prefers-color-scheme:dark){:root{--a-blue:#4f8bff;--a-green:#33b073;--a-yellow:#c9a91a;--a-orange:#f08a2a;--a-red:#f05a5a;--a-gray:#7d8797;--pv-edge:#56606f;--pv-node:#1e232b;--pv-hot:#8f4747}}
+:root{--a-blue:#4f8bff;--a-green:#00a658;--a-yellow:#c9a91a;--a-orange:#ff8f0e;--a-red:#ff5449;--a-gray:#787878;--pv-edge:#5c5c5c;--pv-node:#141414;--pv-hot:#8f4747}
 .pblk{height:100%;display:flex;flex-direction:column;margin:0}
 .pblk .bh{flex-wrap:nowrap}
 .pblk .bh .q{flex:1 1 0;max-width:none;min-width:40px}
@@ -325,12 +327,66 @@ tr.more td{text-align:center;color:var(--mut);background:var(--bg2)!important;cu
 .pv-raw{margin:0;padding:12px 16px;white-space:pre;line-height:1.5}
 .pv-raw .k{color:var(--acc)}.pv-raw .s{color:var(--ok)}.pv-raw .n{color:var(--warn)}
 @media (max-width:980px){.pv-det{display:none;position:absolute;right:0;top:0;bottom:0;z-index:4;box-shadow:-8px 0 24px #0003}.pv-det.show{display:block}.pv-body{position:relative}}
+/* ---- componentes no tema escuro (botão, campo, abas, menu, aviso, rolagem) ---- */
+:root{--acc:#ff8a3d;--accb:#ff6b1a;--accfg:#1a0800;--sel2:#2c1709;--stroke:#333333}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accb);outline-offset:-1px}
+input,textarea{caret-color:var(--acc)}
+#ed .cm-content{caret-color:var(--acc)}#ed .cm-cursor{border-left-color:var(--acc)}
+::placeholder{color:var(--mut);opacity:1}
+input[type=checkbox]{accent-color:var(--accb)}
+select,input{border-color:var(--stroke)}
+select:hover,input:hover{border-color:#787878}
+/* botões: secundário contornado neutro, primário cheio, ambos em pílula; seleção em laranja suave */
+button{background:transparent;border-color:var(--stroke);color:#e6e6e6;border-radius:100px;padding:5px 14px;transition:background-color .12s,border-color .12s,color .12s}
+button:hover{background:#ffffff14;border-color:#454545}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:500}
+button.pri:hover{background:color-mix(in srgb,var(--acc) 88%,#fff);border-color:color-mix(in srgb,var(--acc) 88%,#fff)}
+button.on{background:var(--sel2);border-color:var(--accb);color:var(--acc)}
+button.danger{color:#ffb4ab}
+button.danger:hover{background:#54000399;border-color:#ff5449}
+button.pri.stop{background:#ff5449;border-color:#ff5449;color:#000}
+#upd{background:var(--ok);border-color:var(--ok);color:var(--okfg)}
+/* botões de ícone: sem contorno, redondos */
+#tg,#ca,#ce,#kb,#ab,#rf,.pv-x,#rec .rh button{border-color:transparent;background:transparent;color:#8f8f8f;border-radius:50%;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+#tg:hover,#ca:hover,#ce:hover,#kb:hover,#ab:hover,#rf:hover,.pv-x:hover,#rec .rh button:hover{background:#ffffff14;color:#f0f0f0;border-color:transparent}
+/* abas: rótulo e indicador na cor de destaque embaixo */
+#tabs{gap:0;padding:4px 8px 0;border-bottom:1px solid var(--line)}
+.tab{border-radius:0;padding:6px 14px 7px}
+.tab:hover{background:#ffffff0a}
+.tab.on{background:transparent;color:var(--acc);box-shadow:inset 0 -2px 0 var(--accb)}
+/* menu do autocompletar */
+#ac{background:#1c1c1c;border-color:var(--stroke);box-shadow:0 8px 24px #00000099}
+.ai.on{background:var(--sel2);color:var(--acc)}
+/* aviso (snackbar) */
+#toast{background:#e6e6e6;color:#141414;border-radius:4px;padding:12px 16px;font-size:14px;box-shadow:0 4px 16px #00000099}
+#toast.on{opacity:1}
+/* diálogos */
+dialog{background:var(--bg2);border-color:var(--stroke);box-shadow:0 12px 32px #00000099,0 2px 6px #0000004d}
+dialog::backdrop{background:#00000099}
+dialog h3{font-weight:500}
+#cf small{color:var(--mut);font-size:12px}
+/* erro */
+.err{background:#540003;color:#ffb4ab;border-left-color:#ff5449;border-radius:var(--r)}
+/* tabela: número da linha na cor de destaque */
+table.g th{font-weight:500}
+td.rn{color:var(--acc)}
+/* segmentos do plano de execução */
+.pv-seg{border-radius:100px;border-color:var(--stroke)}
+.pv-seg button{background:transparent;padding:3px 12px}
+.pv-seg button+button{border-left-color:var(--stroke)}
+.pv-seg button.on{background:var(--sel2);color:var(--acc)}
+/* barras de rolagem finas */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background-color:#5c5c5c;border:4px solid transparent;border-radius:100px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:#787878}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{width:0;height:0}
 </style>
 </head>
 <body>
 <header>
   <button id="tg" title="Mostrar/ocultar tabelas">☰</button>
-  <b class="logo">my</b>
+  <span class="logo"><img src="/icon.svg" alt="">arqer<b>db</b></span>
   <select id="alias" title="Conexão"></select>
   <button id="ca" title="Nova conexão">＋</button><button id="ce" title="Editar esta conexão">✎</button>
   <input id="db" list="dbs" placeholder="banco (digite para filtrar)" autocomplete="off" title="Banco de dados">
@@ -363,18 +419,19 @@ tr.more td{text-align:center;color:var(--mut);background:var(--bg2)!important;cu
 <dialog id="hd"><input id="hq" placeholder="buscar no histórico…" autocomplete="off"><div id="hl"></div></dialog>
 <dialog id="kd"><h3>Atalhos de teclado</h3><div class="kg" id="kl"></div></dialog>
 <dialog id="ad"><div class="ab">
-  <h3>my-gui <small class="mono" id="av"></small></h3>
+  <h3>Arqer DB <small class="mono" id="av"></small></h3>
   <p>Cliente MySQL leve em janela, em cima do <code>mycli</code>.</p>
-  <h4>Contribuintes</h4>
+  <p>Baseado no <a href="https://github.com/JoaoVitorMirandaBandeira/mycli-gui" target="_blank" rel="noopener noreferrer">mycli-gui</a>, projeto original de João Vitor Miranda Bandeira.</p>
+  <h4>Contribuintes do mycli-gui</h4>
   <ul id="al"></ul>
-  <div class="af"><a id="ar" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a><span class="sp"></span><button type="button" id="ax">Fechar</button></div>
+  <div class="af"><a id="ar" target="_blank" rel="noopener noreferrer">mycli-gui no GitHub</a><a href="https://github.com/fdemarque/arqer-db" target="_blank" rel="noopener noreferrer" style="margin-left:14px">Arqer DB no GitHub</a><span class="sp"></span><button type="button" id="ax">Fechar</button></div>
 </div></dialog>
 <dialog id="cd"><form id="cf" autocomplete="off">
   <h3 id="ct">Nova conexão</h3>
   <label>Nome da conexão<input id="cn" placeholder="ex.: producao" required></label>
   <div class="row"><label>Host / IP<input id="ch" placeholder="10.0.0.5" required></label><label class="sm">Porta<input id="cp" type="number" min="1" max="65535" value="3306"></label></div>
   <label>Usuário<input id="cu" autocomplete="off"></label>
-  <label>Senha<input id="cw" type="password" autocomplete="new-password"></label>
+  <label>Senha<input id="cw" type="password" autocomplete="new-password"><small id="cw-hint" hidden>Guardada no Gerenciador de Credenciais do Windows, não no ~/.myclirc.</small></label>
   <label class="chk"><input id="cs" type="checkbox"> Usar SSL <small>(desmarcado = <code>--ssl-mode off</code>; use se o servidor exigir SSL)</small></label>
   <div id="cm"></div>
   <div class="cb"><button type="button" id="cx" class="danger">Excluir</button><span class="sp"></span><button type="button" id="ctest">Testar</button><button type="button" id="cc">Cancelar</button><button type="submit" class="pri">Salvar</button></div>
@@ -1912,27 +1969,33 @@ $('#cx').addEventListener('click',async()=>{
 
 /* ---------- atualização ---------- */
 let UPD={};
-const versionLabel=r=>r.current?'v'+r.current+(r.can_update===false?' · workspace':''):'';
+const versionLabel=r=>r.current?'v'+r.current+(r.build?' · '+r.build:'')+(r.can_update===false?' · '+(r.label||'workspace'):''):'';
+// Windows: a versão nova é o último commit do main (sem número de versão); a confirmação mostra o que mudou
+const updLabel=r=>'⬆ Atualizar'+(r.label==='Windows'?'':' para v'+r.latest);
 function drawUpd(r){
   if(!r||r.error&&!r.current&&!r.latest)return;
-  UPD=r;$('#ver').textContent=versionLabel(r);
+  UPD=r;$('#ver').textContent=versionLabel(r);$('#cw-hint').hidden=!r.vault;
   const b=$('#upd');b.hidden=!(r.available&&r.can_update);
-  if(!b.hidden){b.textContent='⬆ Atualizar para v'+r.latest;b.title='Nova versão disponível'+(r.notes?'\n\n'+r.notes.slice(0,400):'')}
+  if(!b.hidden){b.textContent=updLabel(r);b.title='Nova versão disponível'+(r.notes?'\n\n'+r.notes.slice(0,400):'')}
 }
 const updStatus=()=>api('/api/update/status').then(drawUpd);
 $('#ver').addEventListener('click',async()=>{
+  if(UPD.label==='Windows'&&UPD.can_update===false)return toast('Cópia de desenvolvimento: atualize com git pull + install.cmd');
   toast('Verificando atualizações…');
   const r=await api('/api/update/check');drawUpd(r);
-  toast(r.available?'Nova versão: v'+r.latest:r.error?'Não foi possível verificar agora':'Você está na versão mais recente');
+  toast(r.available?(r.label==='Windows'?'Nova versão disponível: clique em ⬆ Atualizar':'Nova versão: v'+r.latest):r.error?'Não foi possível verificar agora':'Você está na versão mais recente');
 });
 $('#upd').addEventListener('click',async()=>{
   if(S.tabs.some(t=>t.results.some(r=>r.saving||pendingChanges(r))))return alert('Salve ou descarte as alterações pendentes antes de atualizar.');
-  if(!confirm('Atualizar de v'+UPD.current+' para v'+UPD.latest+'?\n\nA janela será recarregada; abas, SQL e histórico são mantidos.'+(UPD.notes?'\n\n'+UPD.notes.slice(0,600):'')))return;
+  const ask=UPD.label==='Windows'
+    ?'Atualizar o Arqer DB para a versão mais nova?\n\nLeva uns segundos e a janela recarrega sozinha. Conexões, senhas, abas, SQL e histórico são mantidos.'+(UPD.notes?'\n\nO que mudou:\n'+UPD.notes.slice(0,900):'')
+    :'Atualizar de v'+UPD.current+' para v'+UPD.latest+'?\n\nA janela será recarregada; abas, SQL e histórico são mantidos.'+(UPD.notes?'\n\n'+UPD.notes.slice(0,600):'');
+  if(!confirm(ask))return;
   const b=$('#upd');b.disabled=true;b.textContent='Atualizando…';
   flush();
   const r=await api('/api/update/apply');
   if(r.url){if(r.error)alert(r.error);flush();location.replace(r.url);return}
-  b.disabled=false;b.textContent='⬆ Atualizar para v'+UPD.latest;
+  b.disabled=false;b.textContent=updLabel(UPD);
   alert(r.error||'Não foi possível atualizar.');
 });
 

@@ -1,0 +1,5 @@
+# Windows: .cmd e .ps1 com CRLF; o resto com LF, como no repositório original.
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.ico binary

@@ -11,7 +11,7 @@ spec.loader.exec_module(server)
 
 class SplitSqlTest(unittest.TestCase):
     def test_shared_sql_cases(self):
-        examples = json.loads((TEST_DIR / 'sql-statements.json').read_text())
+        examples = json.loads((TEST_DIR / 'sql-statements.json').read_text(encoding='utf-8'))
         for example in examples:
             with self.subTest(example['name']):
                 if 'error' in example:

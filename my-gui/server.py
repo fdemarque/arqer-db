@@ -8,15 +8,60 @@ import datetime, decimal, hashlib, hmac, io, json, os, re, secrets, shutil, subp
 import signal, socket, ssl, tarfile, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+if os.name == 'nt' and not (sys.stderr and sys.stderr.isatty()):
+    # Windows sem console (atalho do Menu Iniciar ou `arqer`, ambos via pythonw): um erro fatal sumiria
+    # calado. Grava no log e mostra numa caixa de mensagem do Windows.
+    def _fatal(kind, exc, tb):
+        import ctypes, traceback
+        text = ''.join(traceback.format_exception(kind, exc, tb))
+        log = os.path.join(os.environ.get('LOCALAPPDATA') or os.path.expanduser('~'), 'arqer-db', 'cache', 'log')
+        try:
+            os.makedirs(os.path.dirname(log), exist_ok=True)
+            with open(log, 'a', encoding='utf-8') as f:
+                f.write(time.strftime('%Y-%m-%d %H:%M:%S ') + text)
+        except OSError:
+            pass
+        if kind is not KeyboardInterrupt:
+            ctypes.windll.user32.MessageBoxW(
+                None, f'O Arqer DB parou por um erro:\n\n{kind.__name__}: {exc}\n\n'
+                      f'Detalhes em {log}\nSe persistir, rode o install.cmd de novo.',
+                'Arqer DB', 0x10 | 0x10000)  # MB_ICONERROR | MB_SETFOREGROUND
+    sys.excepthook = _fatal
+
 import pymysql
 import pymysql.cursors
 from pymysql.constants import SERVER_STATUS
 
+IS_WIN = os.name == 'nt'
 HOME = os.path.expanduser('~')
 CFG = os.path.join(HOME, '.myclirc')
-STATE_DIR = os.path.join(HOME, '.cache', 'my-gui')
+# Windows: dados em %LOCALAPPDATA%\my-gui (o perfil do Chrome não deve ir para o perfil móvel).
+LOCAL_DIR = os.path.join(os.environ.get('LOCALAPPDATA') or os.path.join(HOME, 'AppData', 'Local'),
+                         'arqer-db') if IS_WIN else None
+STATE_DIR = os.path.join(LOCAL_DIR, 'cache') if IS_WIN else os.path.join(HOME, '.cache', 'my-gui')
 STATE_FILE = os.path.join(STATE_DIR, 'instance.json')
 HTML_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'index.html')
+
+
+def _load_wincred():
+    """Windows: senhas no Gerenciador de Credenciais (wincred.py, ao lado deste arquivo).
+
+    Carregado pelo caminho porque o python -I não põe a pasta do script no sys.path. Sem o
+    arquivo, segue como no Linux (senha no ~/.myclirc).
+    """
+    if not IS_WIN:
+        return None
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'wincred.py')
+    if not os.path.isfile(path):
+        return None
+    spec = importlib.util.spec_from_file_location('wincred', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+WINCRED = _load_wincred()
 
 
 class ApiError(Exception):
@@ -53,25 +98,47 @@ def load_aliases():
                 # sem "?ssl=true" no DSN o SSL fica desligado (comportamento de sempre)
                 ssl=urllib.parse.parse_qs(u.query).get('ssl', [''])[0].lower() == 'true',
                 db=(u.path or '').lstrip('/') or None)
+    if WINCRED:  # senha fora do arquivo: a do Gerenciador de Credenciais (None = perguntar)
+        for name, a in out.items():
+            if a['password'] is None:
+                try:
+                    a['password'] = WINCRED.get(name)
+                except OSError:
+                    pass
     return out
 
 
 # ----------------------------------------------------------------- estado ---
-CONF_DIR = os.path.join(HOME, '.config', 'my-gui')
+CONF_DIR = LOCAL_DIR if IS_WIN else os.path.join(HOME, '.config', 'my-gui')
 STATE_JSON = os.path.join(CONF_DIR, 'state.json')
-_state_lock = threading.Lock()
+# RLock: state_set lê o estado dentro do lock. No Windows a leitura também precisa do lock,
+# pois os.replace falha se outro handle estiver com o arquivo de destino aberto.
+_state_lock = threading.RLock()
+
+
+def _replace(src, dst):
+    """os.replace com novas tentativas no Windows (antivírus/indexador seguram o arquivo por instantes)."""
+    tries = 20 if IS_WIN else 1
+    for attempt in range(tries):
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(0.05)
 
 
 def state_get():
-    for p in (STATE_JSON, STATE_JSON + '.bak'):
-        try:
-            with open(p, encoding='utf-8') as f:
-                d = json.load(f)
-            if isinstance(d, dict):
-                return d
-        except (OSError, ValueError):
-            continue
-    return {}
+    with _state_lock:
+        for p in (STATE_JSON, STATE_JSON + '.bak'):
+            try:
+                with open(p, encoding='utf-8') as f:
+                    d = json.load(f)
+                if isinstance(d, dict):
+                    return d
+            except (OSError, ValueError):
+                continue
+        return {}
 
 
 def state_set(doc):
@@ -93,10 +160,10 @@ def state_set(doc):
             os.fsync(f.fileno())
         if os.path.exists(STATE_JSON):
             try:
-                os.replace(STATE_JSON, STATE_JSON + '.bak')  # última versão boa
+                _replace(STATE_JSON, STATE_JSON + '.bak')  # última versão boa
             except OSError:
                 pass
-        os.replace(tmp, STATE_JSON)
+        _replace(tmp, STATE_JSON)
         try:
             dfd = os.open(CONF_DIR, os.O_RDONLY)
             os.fsync(dfd)
@@ -110,7 +177,7 @@ def write_cfg(lines):
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
-    os.replace(tmp, CFG)
+    _replace(tmp, CFG)
 
 
 def edit_alias(name, line):
@@ -219,6 +286,12 @@ class Pool:
                     sock.setsockopt(level, getattr(socket, opt), val)
                 except OSError:
                     pass
+        if IS_WIN:
+            # Windows não tem TCP_USER_TIMEOUT; o equivalente é TCP_MAXRT (opção 5, em segundos).
+            try:
+                sock.setsockopt(socket.IPPROTO_TCP, getattr(socket, 'TCP_MAXRT', 5), 20)
+            except OSError:
+                pass
         return c
 
     def connect(self, alias, read_timeout=900):
@@ -979,7 +1052,12 @@ def api(path, d):
     if path == '/api/alias/save':
         name, host, port, user, pw = alias_args(d)
         q = lambda s: urllib.parse.quote(s, safe='')
-        auth = q(user) + (':' + q(pw) if pw else '')
+        if WINCRED:  # Windows: a senha vai para o Gerenciador de Credenciais, antes de mexer no arquivo
+            if pw:
+                WINCRED.put(name, pw, user)
+            else:
+                WINCRED.delete(name)
+        auth = q(user) + (':' + q(pw) if pw and not WINCRED else '')
         edit_alias(name, f'{name} = mysql://{auth}@{host}:{port}/?ssl={"true" if bool(d.get("ssl")) else "false"}')
         pool.drop(name); pool.pw.pop(name, None)
         return dict(name=name)
@@ -988,6 +1066,11 @@ def api(path, d):
         if name not in load_aliases():
             raise ApiError('Conexão não encontrada')
         edit_alias(name, None)
+        if WINCRED:
+            try:
+                WINCRED.delete(name)
+            except OSError:
+                pass
         pool.drop(name); pool.pw.pop(name, None)
         return {}
     if path == '/api/alias/test':
@@ -1099,8 +1182,93 @@ def current_version():
 
 
 def can_update():
-    """Só atualiza a instalação em ~/.local (não um checkout de desenvolvimento)."""
+    """Só atualiza a instalação em ~/.local (não um checkout de desenvolvimento).
+    Windows: só a instalação (tem o update.ps1 ao lado); ela se atualiza pelo main do fork
+    Windows, não pelas releases do repositório oficial, que trazem a versão Linux."""
+    if IS_WIN:
+        return os.path.isfile(os.path.join(SHARE_DIR, 'update.ps1'))
     return not os.path.exists(os.path.join(SHARE_DIR, '..', '.git'))
+
+
+# ---- Windows: atualização pelo main do fork (sem releases nem git) ----
+WIN_REPO = 'fdemarque/arqer-db'
+WIN_API = f'https://api.github.com/repos/{WIN_REPO}'
+SHA_RE = re.compile(r'[0-9a-f]{40}')
+
+
+def win_commit():
+    """Commit do código instalado (app\\COMMIT, gravado pelo instalador), ou ''."""
+    try:
+        c = open(os.path.join(SHARE_DIR, 'COMMIT'), encoding='ascii').read().strip()
+    except (OSError, UnicodeDecodeError):
+        return ''
+    return c if SHA_RE.fullmatch(c) else ''
+
+
+def _win_update_check():
+    """O mais novo é o último commit do main; as novidades são os commits depois do instalado."""
+    raw, _ = fetch(f'{WIN_API}/commits?sha=main&per_page=30', 3_000_000)
+    commits = [c for c in json.loads(raw) if isinstance(c, dict)]
+    shas = [str(c.get('sha', '')) for c in commits]
+    if not shas or not SHA_RE.fullmatch(shas[0]):
+        raise ApiError('resposta inválida do GitHub')
+    sha, cur = shas[0], win_commit()
+    if not cur:  # instalado sem registro do commit (versões antigas do instalador): oferece o main
+        new, avail = commits[:1], True
+    elif cur == sha:
+        new, avail = [], False
+    elif cur in shas:
+        new, avail = commits[:shas.index(cur)], True
+    else:  # mais de 30 commits atrás, ou um commit local que não está no GitHub
+        try:
+            fetch(f'{WIN_API}/commits/{cur}', 2_000_000)
+            new, avail = commits, True
+        except urllib.error.HTTPError as e:
+            if e.code not in (404, 422):
+                raise
+            new, avail = [], False  # cópia de desenvolvimento: não oferece "voltar" para o main
+    notes = '\n'.join('• ' + str((c.get('commit') or {}).get('message') or '').split('\n', 1)[0].strip()
+                      for c in new[:15])
+    UPD.update(latest=dict(version=sha[:7], sha=sha, notes=notes, available=avail),
+               checked=time.time(), error=None)
+
+
+def _win_update_apply():
+    """Roda o update.ps1 instalado (baixa o main e reinstala) e passa para o servidor novo.
+    Guarda uma cópia do app antes; se a versão nova não subir, volta para ela."""
+    if not can_update():
+        raise ApiError('Esta cópia não é a instalada: atualize com git pull + install.cmd')
+    log_path = os.path.join(STATE_DIR, 'log')
+    backup = os.path.join(STATE_DIR, 'app-backup')
+    shutil.rmtree(backup, ignore_errors=True)
+    shutil.copytree(SHARE_DIR, backup)
+
+    def restore():
+        shutil.copytree(backup, SHARE_DIR, dirs_exist_ok=True)
+
+    ps = os.path.join(os.environ.get('SystemRoot') or r'C:\Windows', 'System32', 'WindowsPowerShell',
+                      'v1.0', 'powershell.exe')
+    env = dict(os.environ, ARQERDB_DIR=os.path.dirname(SHARE_DIR))
+    with open(log_path, 'ab') as log:
+        try:
+            r = subprocess.run([ps, '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
+                                os.path.join(SHARE_DIR, 'update.ps1')], env=env, stdin=subprocess.DEVNULL,
+                               stdout=log, stderr=log, timeout=900, creationflags=0x08000000)  # CREATE_NO_WINDOW
+            ok = r.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            ok = False
+    if not ok:
+        restore()
+        raise ApiError(f'A atualização falhou e nada mudou (sem internet?). Detalhes em {log_path}')
+    res = _handoff('Arqer DB atualizado')
+    if res:
+        return res
+    restore()
+    res = _handoff('A versão nova não iniciou; voltei para a anterior')
+    if res:
+        return dict(res, ok=False, error=res['message'])
+    write_state()
+    raise ApiError('A versão nova não iniciou; use Menu Iniciar > Atualizar Arqer DB')
 
 
 def _host_ok(h):
@@ -1153,6 +1321,8 @@ def _upd_save():
 
 def update_check():
     """Consulta a última release (1 requisição leve; com ETag, 304 não gasta cota da API)."""
+    if IS_WIN:
+        return _win_update_check()
     try:
         raw, etag = fetch(API_LATEST, 1_000_000, UPD['etag'] if UPD['latest'] else None)
     except urllib.error.HTTPError as e:
@@ -1193,9 +1363,17 @@ def update_loop():
 
 def update_status():
     cur, latest = current_version(), UPD['latest']
+    if IS_WIN:
+        lt = latest or {}
+        return dict(current=cur, latest=lt.get('version'), notes=lt.get('notes', ''),
+                    checked=UPD['checked'], error=UPD['error'], can_update=can_update(),
+                    label='Windows', build=win_commit()[:7], vault=bool(WINCRED),
+                    available=bool(lt.get('available')) and can_update())
     return dict(current=cur, latest=latest and latest['version'],
                 notes=latest['notes'] if latest else '', checked=UPD['checked'],
                 error=UPD['error'], can_update=can_update(),
+                label='Windows' if IS_WIN else None,
+                vault=bool(WINCRED),  # senhas no Gerenciador de Credenciais
                 available=bool(latest and vtuple(latest['version']) > vtuple(cur)))
 
 
@@ -1294,12 +1472,25 @@ def _spawn_server():
     env = dict(os.environ, MY_GUI_NO_OPEN='1')
     p = subprocess.Popen([sys.executable, '-I', os.path.join(SHARE_DIR, 'server.py')], env=env,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=log,
-                         start_new_session=True)
+                         **_detached())
     deadline = time.time() + 15
+    kids = {}  # Windows: o python.exe do venv é só um lançador; o servidor é um processo filho dele
+
+    def ours(pid):
+        if pid == p.pid:
+            return True
+        if not IS_WIN or not isinstance(pid, int):
+            return False
+        if pid not in kids:
+            try:
+                kids[pid] = any(c == pid for c, _ in _win_procs(f'ParentProcessId={p.pid}'))
+            except Exception:
+                kids[pid] = False
+        return kids[pid]
     while time.time() < deadline and p.poll() is None:
         try:
             st = json.load(open(STATE_FILE))
-            if st.get('pid') == p.pid:
+            if ours(st.get('pid')):
                 req = urllib.request.Request(f"http://127.0.0.1:{st['port']}/api/ping",
                                              headers={'X-Token': st['token']})
                 urllib.request.urlopen(req, timeout=1.5).read()
@@ -1307,6 +1498,12 @@ def _spawn_server():
         except Exception:
             pass
         time.sleep(0.25)
+    if IS_WIN:  # o filho do lançador do venv não morre junto com ele
+        try:
+            for c, _ in _win_procs(f'ParentProcessId={p.pid}'):
+                os.kill(c, signal.SIGTERM)
+        except Exception:
+            pass
     if p.poll() is None:
         p.terminate()
     return None
@@ -1343,8 +1540,11 @@ def update_apply():
     if not _upd_lock.acquire(blocking=False):
         raise ApiError('Já existe uma atualização em andamento')
     try:
+        if IS_WIN:
+            return _win_update_apply()
         if not can_update():
-            raise ApiError('Esta cópia não é a instalada em ~/.local; atualize com git pull + ./install.sh')
+            raise ApiError('No Windows a atualização é manual: git pull + install.cmd' if IS_WIN else
+                           'Esta cópia não é a instalada em ~/.local; atualize com git pull + ./install.sh')
         update_check_safe()
         latest, cur = UPD['latest'], current_version()
         if not latest or vtuple(latest['version']) <= vtuple(cur):
@@ -1471,8 +1671,120 @@ def _chrome_profile():
     return os.path.join(CONF_DIR, 'chrome')
 
 
+# --------------------------------------------------------------- windows ---
+# Navegadores Chromium procurados no Windows, na ordem de preferência.
+WIN_BROWSERS = (('chrome.exe', r'Google\Chrome\Application'),
+                ('brave.exe', r'BraveSoftware\Brave-Browser\Application'),
+                ('msedge.exe', r'Microsoft\Edge\Application'))
+
+
+def _detached():
+    """Filho que sobrevive ao servidor: nova sessão (POSIX) ou sem console e em outro grupo (Windows)."""
+    if IS_WIN:
+        return dict(creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
+    return dict(start_new_session=True)
+
+
+def _sys32(exe):
+    return os.path.join(os.environ.get('SystemRoot') or r'C:\Windows', 'System32', exe)
+
+
+def _win_procs(where):
+    """[(pid, linha de comando)] dos processos que casam com o filtro WQL, via CIM (sem /proc no Windows)."""
+    script = ('[Console]::OutputEncoding = [Text.Encoding]::UTF8; '
+              'ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process -Filter "' + where + '" '
+              '| Select-Object ProcessId, CommandLine)')
+    out = subprocess.run([_sys32(r'WindowsPowerShell\v1.0\powershell.exe'), '-NoProfile', '-NonInteractive',
+                          '-Command', script], stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
+                         creationflags=subprocess.CREATE_NO_WINDOW).stdout
+    data = json.loads(out.decode('utf-8-sig').strip() or '[]')
+    if isinstance(data, dict):
+        data = [data]
+    return [(int(p['ProcessId']), p.get('CommandLine') or '') for p in data]
+
+
+def _win_alive(pid):
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    k32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    k32.OpenProcess.restype = wintypes.HANDLE
+    k32.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    k32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    h = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    try:
+        code = wintypes.DWORD()
+        return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259  # STILL_ACTIVE
+    finally:
+        k32.CloseHandle(h)
+
+
+def _close_window_win():
+    prof = _chrome_profile().lower()
+    try:
+        procs = _win_procs(' or '.join(f"Name='{exe}'" for exe, _ in WIN_BROWSERS))
+    except Exception:
+        return
+    mine = [(pid, cmd) for pid, cmd in procs if '--user-data-dir' in cmd.lower() and prof in cmd.lower()]
+    # Fecha o processo principal (o que não tem --type=): ele leva junto os processos filhos.
+    targets = [pid for pid, cmd in mine if '--type=' not in cmd] or [pid for pid, _ in mine]
+    if not targets:
+        return
+    run = lambda *a: subprocess.run([_sys32('taskkill.exe'), *a], stdin=subprocess.DEVNULL,
+                                    capture_output=True, timeout=15, creationflags=subprocess.CREATE_NO_WINDOW)
+    for pid in targets:
+        run('/PID', str(pid), '/T')  # sem /F: pede para fechar a janela, como o SIGTERM no Linux
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and any(_win_alive(p) for p in targets):
+        time.sleep(0.25)
+    for pid in targets:
+        if _win_alive(pid):
+            run('/PID', str(pid), '/T', '/F')
+
+
+def _find_browser_win():
+    import winreg
+    for exe, sub in WIN_BROWSERS:
+        for root in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+            try:
+                with winreg.OpenKey(root, rf'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{exe}') as k:
+                    val, kind = winreg.QueryValueEx(k, '')
+                path = os.path.expandvars(val) if kind == winreg.REG_EXPAND_SZ else val
+                path = (path or '').strip().strip('"')
+                if path and os.path.isfile(path):
+                    return path
+            except OSError:
+                pass
+        for env in ('ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'):
+            base = os.environ.get(env)
+            if base and os.path.isfile(os.path.join(base, sub, exe)):
+                return os.path.join(base, sub, exe)
+    return None
+
+
+def _win_stdio():
+    """pythonw.exe não tem console (sys.stdout/stderr = None): manda tudo para o log, como o my no Linux."""
+    if sys.stdout is None or sys.stderr is None:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        path = os.path.join(STATE_DIR, 'log')
+        try:  # log com teto: passou de 1 MB, vira log.1 (só a última rodada antiga fica)
+            if os.path.getsize(path) > 1_000_000:
+                _replace(path, path + '.1')
+        except OSError:
+            pass
+        log = open(path, 'a', encoding='utf-8', buffering=1)
+        if sys.stdout is None:
+            sys.stdout = log
+        if sys.stderr is None:
+            sys.stderr = log
+
+
 def close_window():
     """Encerra o Chrome do perfil dedicado do my-gui (o servidor o abriu; não o deixa órfão)."""
+    if IS_WIN:
+        return _close_window_win()
     flag = f'--user-data-dir={_chrome_profile()}'.encode()
     me = os.getpid()
     try:
@@ -1493,6 +1805,20 @@ def close_window():
 def open_window(url):
     if os.environ.get('MY_GUI_NO_OPEN'):
         print(url, flush=True)
+        return
+    if IS_WIN:
+        exe = _find_browser_win()
+        if exe:
+            # Perfil próprio: isola das suas extensões e logins, e a janela agrupa à parte na barra de tarefas.
+            prof = _chrome_profile()
+            args = [exe, f'--user-data-dir={prof}', f'--app={url}', '--no-first-run',
+                    '--no-default-browser-check']
+            if not os.path.isdir(os.path.join(prof, 'Default')):
+                args.append('--window-size=1400,880')  # 1ª vez; depois o navegador lembra o tamanho
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, **_detached())
+            return
+        webbrowser.open(url)
         return
     for b in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser',
               'brave-browser', 'microsoft-edge'):
@@ -1516,7 +1842,7 @@ def code_version():
     """Hash dos arquivos instalados: detecta servidor antigo ainda rodando após uma atualização."""
     h = hashlib.sha1()
     d = os.path.dirname(HTML_PATH)
-    for n in ('server.py', 'index.html', 'my-gui.svg', 'VERSION'):
+    for n in ('server.py', 'index.html', 'my-gui.svg', 'VERSION', 'wincred.py'):
         try:
             h.update(open(os.path.join(d, n), 'rb').read())
         except OSError:
@@ -1537,7 +1863,12 @@ def existing_instance():
     # servidor de uma versão antiga: encerra (só se for mesmo o nosso) e sobe o novo
     try:
         pid = int(st['pid'])
-        if b'server.py' in open(f'/proc/{pid}/cmdline', 'rb').read():
+        if IS_WIN:
+            if any('server.py' in cmd for _, cmd in _win_procs(f'ProcessId={pid}')):
+                os.kill(pid, signal.SIGTERM)  # no Windows é TerminateProcess: o antigo não fecha a janela dele
+                time.sleep(0.4)
+                close_window()
+        elif b'server.py' in open(f'/proc/{pid}/cmdline', 'rb').read():
             os.kill(pid, 15)
             time.sleep(0.4)
     except Exception:
@@ -1549,8 +1880,41 @@ def existing_instance():
     return None
 
 
+def _start_lock():
+    """Windows: um clique duplo no atalho subia dois servidores. Um mutex nomeado faz o segundo
+    esperar o primeiro gravar o instance.json e então reaproveitá-lo."""
+    if not IS_WIN:
+        return None
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL('kernel32', use_last_error=True)
+    k32.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+    k32.CreateMutexW.restype = wintypes.HANDLE
+    k32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k32.WaitForSingleObject.restype = wintypes.DWORD
+    h = k32.CreateMutexW(None, False, r'Local\ArqerDB-start')
+    if h:
+        k32.WaitForSingleObject(h, 20000)  # 0 = nosso; 0x80 = dono anterior morreu (nosso também); timeout: segue
+    return (k32, h) if h else None
+
+
+def _start_unlock(lock):
+    if lock:
+        from ctypes import wintypes
+        k32, h = lock
+        k32.ReleaseMutex.argtypes = [wintypes.HANDLE]
+        k32.ReleaseMutex(h)
+
+
+class Server(ThreadingHTTPServer):
+    # No Windows, SO_REUSEADDR deixaria outro processo escutar na mesma porta.
+    allow_reuse_address = not IS_WIN
+
+
 def main():
     global PORT
+    if IS_WIN:
+        _win_stdio()
     alias = sys.argv[1] if len(sys.argv) > 1 else ''
     if alias == '--rollback':
         try:
@@ -1559,22 +1923,33 @@ def main():
             sys.exit('Não há backup para restaurar.')
         return
     extra = '&a=' + urllib.parse.quote(alias) if alias else ''
+    if WINCRED:  # senhas em texto puro no ~/.myclirc -> Gerenciador de Credenciais
+        try:
+            moved = WINCRED.migrate(CFG)
+            if moved:
+                print('senhas movidas para o Gerenciador de Credenciais:', ', '.join(moved), flush=True)
+        except Exception as e:  # noqa: nunca impede a janela de abrir
+            print('migração de senhas falhou:', e, flush=True)
+    start_lock = _start_lock()
     st = existing_instance()
     if st:
         open_window(f"http://127.0.0.1:{st['port']}/?t={st['token']}{extra}")
         return
-    srv = ThreadingHTTPServer(('127.0.0.1', 0), H)
+    srv = Server(('127.0.0.1', 0), H)
     srv.daemon_threads = True
     port = PORT = srv.server_address[1]
     write_state()
+    _start_unlock(start_lock)
     threading.Thread(target=watchdog, daemon=True).start()
 
     def _bye(*_):  # kill/Ctrl+C/logout: a janela não pode sobreviver ao servidor
         drop_state()
         close_window()
         os._exit(0)
-    for sg in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        signal.signal(sg, _bye)
+    for name in ('SIGTERM', 'SIGINT', 'SIGHUP', 'SIGBREAK'):  # SIGHUP só no POSIX; SIGBREAK só no Windows
+        sg = getattr(signal, name, None)
+        if sg is not None:
+            signal.signal(sg, _bye)
     if can_update():
         _upd_load()
         threading.Thread(target=update_loop, daemon=True).start()

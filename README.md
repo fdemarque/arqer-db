@@ -1,142 +1,127 @@
-# my — MySQL leve
+<p align="center"><img src="docs/img/logo.svg" width="300" alt="Arqer DB"></p>
 
-Um comando só, `my`, para consultar seus bancos MySQL sem abrir um DBeaver pesado:
+<p align="center">Cliente MySQL leve para Windows: abre rápido, não pesa e tem tudo o que você usa no dia a dia.</p>
 
-- **`my`** abre uma janela gráfica leve (editor SQL com cores e autocomplete, resultado em tabela).
-- **`my nome`** abre o mycli no terminal, já conectado.
+![Arqer DB com uma tabela aberta](docs/img/tela-tabela.png)
 
-## Instalar (Ubuntu/Debian)
+- **Editor SQL** com cores, autocomplete de tabelas e colunas e formatação com um atalho.
+- **Resultado em tabela**: filtre, exporte CSV, veja um registro "em pé" e navegue pelas chaves estrangeiras.
+- **Edite registros** direto na grade, com salvar e descartar em lote.
+- **Plano de execução visual**: mostra por que a consulta está lenta e sugere o índice ou a reescrita.
+- **Abas que sobrevivem** a fechar o app ou reiniciar o PC: SQL, conexão, banco e histórico.
+- **Senhas protegidas** no Gerenciador de Credenciais do Windows.
+- **Atualiza com um clique**, sem git e sem baixar nada à mão.
 
-```bash
-git clone https://github.com/JoaoVitorMirandaBandeira/mycli-gui.git
-cd mycli-gui
-./install.sh
+O Arqer DB é a versão Windows do [mycli-gui](https://github.com/JoaoVitorMirandaBandeira/mycli-gui), de João Vitor Miranda Bandeira. Veja os [créditos](#créditos).
+
+## Instalar
+
+Abra o **PowerShell** (tecla Windows, digite `powershell`, Enter), cole a linha abaixo e tecle Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/fdemarque/arqer-db/main/windows/update.ps1 | iex
 ```
 
-O `install.sh` instala o que faltar (`mycli`, `python3-pymysql`; pede sua senha de administrador), copia os arquivos para `~/.local` e cria o atalho **"my — MySQL"** no menu de aplicativos.
+Em menos de um minuto aparece o **Arqer DB** no Menu Iniciar.
 
-## Usar
+- Não precisa de administrador nem de git.
+- Precisa do Chrome ou do Edge, e o Edge já vem no Windows.
+- Se você não tiver Python, o instalador instala o Python 3.13 sozinho, pelo winget e só para o seu usuário.
 
-**1. Abra a janela:**
+<details>
+<summary>Prefere não colar comando no PowerShell?</summary>
 
-```bash
-my
+Baixe o [código em .zip](https://github.com/fdemarque/arqer-db/archive/refs/heads/main.zip). Antes de extrair, clique com o botão direito no .zip > **Propriedades** > marque **Desbloquear** > OK. Extraia e dê dois cliques no `install.cmd`.
+
+Com git: `git clone https://github.com/fdemarque/arqer-db.git`, depois `.\install.cmd` dentro da pasta.
+</details>
+
+## Começar a usar
+
+1. Abra pelo **Menu Iniciar > Arqer DB** ou digite `arqer` num terminal.
+2. Clique no **＋** ao lado da lista de conexões, preencha nome, host, porta, usuário e senha, clique em **Testar** e depois em **Salvar**.
+3. Escolha o banco no topo. Clique numa tabela à esquerda para abrir, ou escreva o SQL e tecle **Ctrl+Enter**.
+
+Já tem as conexões no DBeaver? Traga todas de uma vez, num terminal:
+
+```powershell
+arqer --dbeaver
 ```
 
-**2. Adicione sua conexão** (só na primeira vez): clique em **＋** ao lado da lista de conexões, preencha nome, host, porta, usuário e senha, clique em **Testar** e depois em **Salvar**. Para mudar ou apagar uma conexão use o **✎**.
+O comando lê só os arquivos do seu DBeaver, sem nada pela rede, e guarda as senhas no Gerenciador de Credenciais. As conexões que você já tinha continuam lá.
 
-Prefere o terminal? `my -a` faz a mesma pergunta por lá. O SSL é por conexão (caixa **Usar SSL**, ou `?ssl=true` no alias do `~/.myclirc`); desmarcado, o `my` roda o mycli com `--ssl-mode off`, que é o padrão para evitar o erro dos mycli novos com servidores sem SSL. Quer trazer as do DBeaver? Rode `python3 tools/import_dbeaver.py`.
+### Atalhos que valem a pena decorar
 
-Depois escolha o banco no topo, clique numa tabela à esquerda ou escreva as consultas no editor, separadas por ponto e vírgula. **Ctrl+Enter**, **F5** e o botão **Executar** rodam o trecho selecionado ou, sem seleção, a consulta sob o cursor. Use **Ctrl+Shift+Enter** para executar o script inteiro.
-
-Em linhas vazias ou de comentário entre consultas, o editor usa a consulta anterior. Se o cursor estiver antes de todas elas, usa a primeira.
-
-Para recolher uma consulta de várias linhas, clique na seta ao lado do número da primeira linha. Clique na seta novamente ou nas reticências para expandir.
-
-Em scripts acima de 300 mil caracteres, o recolhimento e o autocomplete ficam indisponíveis para manter a digitação responsiva. Os atalhos de execução continuam disponíveis.
-
-Ao criar procedures, funções, triggers ou eventos, declare um delimitador como `DELIMITER $$` em uma linha própria. Termine a definição com `$$` e use `DELIMITER ;` para voltar ao padrão. O mesmo vale para blocos `BEGIN NOT ATOMIC` do MariaDB. Assim, os pontos e vírgulas do corpo fazem parte da definição.
-
-Para alterar registros, abra uma tabela pela lista à esquerda ou execute um `SELECT *` de uma única tabela, inclusive com `WHERE`, `ORDER BY` e `LIMIT`. Dê um duplo clique na célula ou clique em **Editar dados** e escolha a célula. Digite o novo valor e pressione **Enter**. Use o botão **NULL** da célula para gravar um valor nulo. Quando terminar, clique em **Salvar** para aplicar todas as alterações ou em **Descartar** para desfazê-las antes de gravar.
-
-A edição direta fica disponível para tabelas InnoDB com chave primária visível e colunas compatíveis. Chaves primárias e colunas geradas são somente leitura. Clique em **Somente leitura** ou **Edição indisponível** para ver o motivo. Se um registro tiver mudado desde a consulta, o MySQL desfaz o lote e a interface pede para recarregar a tabela.
-
-Para levar o SQL das alterações pendentes para outro editor, clique em **Copiar UPDATE**. Cada comando inclui o banco, a tabela e a chave primária original da linha.
-
-Para inserir um registro, abra uma tabela pela lista à esquerda ou execute um `SELECT` direto de uma tabela. Clique em **＋ Linha**, pressione **Alt+Insert** ou dê um duplo clique no número da linha para inserir logo abaixo. Um duplo clique no espaço vazio abaixo da grade insere no fim. Preencha a nova linha diretamente na grade. Use **Tab** para seguir para a próxima célula e **NULL** ou **DEFAULT** quando a coluna aceitar. Clique em **Salvar** ou pressione **Ctrl+S** na grade para gravar. Use **Descartar** para remover o rascunho. Em um `SELECT` do editor, execute a consulta novamente para atualizar o resultado. A inclusão está disponível para tabelas com suporte a transações.
-
-Para consultar os índices de uma tabela, clique em **≡** ao lado de **Estrutura** na lista à esquerda. Isso abre uma aba com o resultado de `SHOW INDEX`, incluindo os nomes, a ordem das colunas e a unicidade dos índices.
-
-Nessa aba, clique em **Novo índice**, informe o nome e escolha uma ou mais colunas. Use as setas para mudar a ordem e marque **Índice único** se precisar exigir valores distintos. **Criar índice** aplica a alteração e atualiza a lista.
-
-### Banco de demonstração
-
-Para experimentar o plano de execução e as sugestões sem mexer nos seus bancos, há um MySQL 8.4 de demonstração em Docker, com dados montados para disparar cada diagnóstico:
-
-```bash
-tools/demo-db/demo-db.sh
-```
-
-O script cria o container `my-gui-demo` (só em `127.0.0.1:3398`), carrega uns 670 mil registros em cerca de 15 segundos e pergunta se pode adicionar a conexão `demo` ao `~/.myclirc`. As consultas de teste, com o que esperar de cada uma, ficam em `tools/demo-db/consultas.sql`. Use `demo-db.sh down` para apagar tudo e `demo-db.sh reset` para recriar do zero. Para só desligar e manter os dados: `docker stop my-gui-demo`.
-
-### Chaves estrangeiras
-
-Ao abrir uma tabela pela lista à esquerda — ou ao executar um `SELECT` simples de uma só tabela (sem `JOIN`, `GROUP BY`, funções ou `AS`) — as colunas que são chave estrangeira (FK) ganham o selo **FK** no cabeçalho (passe o mouse para ver a coluna referenciada e as regras `ON DELETE`/`ON UPDATE`). Passe o mouse sobre o valor de uma FK e clique no **↗** que aparece: o registro referenciado abre na própria aba (`SELECT * FROM tabela_ref WHERE chave = valor`). **Ctrl+clique** no ↗ abre em uma nova aba.
-
-Para voltar ao resultado de onde você veio (com a posição da rolagem e a linha selecionada), use o botão **← Voltar** no topo do resultado ou **Alt+←**; dá para encadear vários saltos e voltar um por um. Valores `NULL` não têm ↗. Funciona também no modo **Vertical** e no painel do registro. As FKs de cada tabela são buscadas sob demanda, numa única consulta leve ao `information_schema`, e ficam em cache até você recarregar (**⟳**) ou alterar tabelas.
-
-Se você tiver alterações pendentes de edição, o salto pede confirmação antes de descartá-las.
-
-### Plano de execução (Visual Explain)
-
-Documentação completa, com todas as regras e os limites: [docs/plano-de-execucao.md](docs/plano-de-execucao.md).
-
-Pressione **Ctrl+E** para ver como o MySQL pretende executar a seleção ou a consulta sob o cursor. O app usa `EXPLAIN FORMAT=JSON`, que **não executa** a consulta, então funciona também com `UPDATE`, `DELETE` e `INSERT … SELECT`.
-
-- **Diagrama**: lê-se de baixo para cima, como no MySQL Workbench. Cada tabela é uma caixa colorida pelo tipo de acesso: azul (linha única), verde (busca por chave), laranja (faixa de índice) e vermelho (varredura completa). Os JOINs aparecem como losangos, e a espessura das setas acompanha o número de linhas. Tabelas derivadas e subqueries ficam em molduras tracejadas.
-- **Diagnósticos**: os cartões no topo apontam varreduras completas, filesort, tabela temporária, subquery dependente e JOIN sem índice, do mais grave para o mais leve. Quando dá, sugerem um `CREATE INDEX`, com botões para copiar ou abrir numa aba nova. Confira os índices que já existem antes de criar.
-- **Sugestões de reescrita**: a aba **Sugestões** mostra a consulta atual ao lado de uma versão reescrita, quando o plano revela um padrão conhecido: subquery correlacionada com agregação (vira `LEFT JOIN` com a agregação pré-calculada), `DATE()`/`YEAR()` sobre a coluna no `WHERE` (vira uma faixa que usa o índice) e coluna de texto comparada com número (aviso 1739 do servidor). Cada reescrita é conferida com `EXPLAIN` e só ganha destaque se o custo estimado cair. Como as estimativas erram, principalmente com tabelas derivadas, o botão **⏱ Medir de verdade** executa as duas versões com `EXPLAIN ANALYZE` (só para `SELECT`, depois de confirmar; as linhas não são trazidas) e compara o tempo real. Confira o resultado da consulta nova antes de trocar a original.
-- **Ordem do JOIN**: em JOINs no MySQL 8.0+, a aba **Sugestões** também traz ordens alternativas de leitura das tabelas, forçadas com o hint `JOIN_ORDER`. O otimizador escolhe a ordem de menor custo *estimado*; quando a estimativa erra, outra ordem pode ser bem mais rápida, e só a medição real decide. Use **⏱ Medir todas de verdade** para comparar o tempo da consulta atual com todas as alternativas de uma vez.
-- **Diagnósticos do plano**: além do que aparece no SQL, o app lê o plano para apontar índices na coluna de junção (tabelas internas do JOIN, hash join e subqueries dependentes) e **estimativas chutadas**: quando o `filtered` é um valor padrão do MySQL (10%, 11,11%, 33,33%), falta índice ou histograma naquela coluna, e o app sugere o `ANALYZE TABLE … UPDATE HISTOGRAM`.
-- **Conselhos**: os diagnósticos também apontam `OFFSET` grande (com o modelo de paginação por chave), índice para `ORDER BY … LIMIT` e `LIKE` começando com `%` (com o modelo de índice `FULLTEXT`).
-- **Detalhes**: clique num nó para ver índice usado e possíveis, linhas, custo, a parte do custo total e a condição aplicada. Dê um duplo clique para achar a tabela no editor. O painel mostra também como o MySQL interpretou a consulta (`SHOW WARNINGS`), já formatada e com cores. Não é uma versão otimizada: é a mesma consulta depois das transformações internas, e gera o mesmo plano.
-- **Outras visões**: **Árvore** (tabela com barras de custo), **Tabela** (o `EXPLAIN` tradicional) e **JSON** (a saída bruta). Em **cor**, troque o tipo de acesso por **% do custo** para achar os pontos quentes.
-- Navegue com a roda do mouse (zoom), arrastando (mover) e com **F** (ajustar à tela). O botão **⤓** salva o diagrama em SVG.
-
-Testado com MySQL 8.4; o formato JSON usado é o mesmo desde o 5.7. No 8.3 ou mais novo, o app pede o formato JSON v1 só durante o EXPLAIN e devolve a configuração da sessão depois. O formato do MariaDB é diferente e é lido com tolerância, mas ainda não foi testado num servidor MariaDB real.
-
-## O que fica salvo
-
-Ao fechar e abrir de novo (ou reiniciar a máquina) a janela volta como estava: **conexão e banco de cada aba**, o último banco usado por conexão, SQL escrito e histórico. Fica em `~/.config/my-gui/state.json` (permissão 600, gravação atômica com `fsync` e cópia `.bak`).
-
-## Atualizações
-
-A janela mostra a versão instalada (`v1.0.0`, no topo à direita) e, quando há uma release nova no GitHub, o botão verde **⬆ Atualizar para vX.Y.Z**. Clique nele: o app baixa a versão, instala em `~/.local` e recarrega a janela sozinho (abas, SQL e histórico continuam como estavam). Se houver alterações pendentes na tabela, ele pede para salvar ou descartar antes. Clicar no número da versão força uma verificação.
-
-- A verificação roda ao abrir o app e a cada 6 horas, em segundo plano: uma requisição leve à API de releases (com ETag; sem rede ou com a VPN fora, simplesmente não avisa).
-- Segurança: só baixa por HTTPS de `github.com/JoaoVitorMirandaBandeira/mycli-gui` (redirecionamentos só para o CDN do GitHub), confere o SHA-256 publicado na release e copia apenas `bin/my`, `server.py`, `index.html`, `my-gui.svg` e `VERSION`. Nada do pacote é executado, nem o `install.sh`. A rota de atualização exige o token da sessão, como as demais.
-- A versão anterior fica em `~/.local/share/my-gui/backup/`. Se a versão nova não subir, o app volta sozinho para a anterior. Para voltar manualmente: `python3 ~/.local/share/my-gui/server.py --rollback` (e abra `my` de novo).
-- A atualização não instala dependências nem refaz o atalho do menu; se uma versão pedir isso, rode `git pull && ./install.sh`. Cópias fora de `~/.local` (checkout de desenvolvimento) não se atualizam sozinhas.
-
-### Publicar uma versão nova (mantenedor)
-
-1. Aumente o número em `my-gui/VERSION` (ex.: `1.1.0`), faça commit e merge na `main`.
-2. Na `main` atualizada, com o `gh` logado: `tools/release.sh "o que mudou"` (sem texto, as notas são geradas dos commits).
-
-O script cria a tag `v1.1.0` e a release com `my-gui-1.1.0.tar.gz` e o `.sha256`; em até 6 horas (ou ao reabrir o app) os usuários veem o aviso. O `VERSION` precisa ser maior que o da release anterior, e o app ignora releases sem esses dois arquivos.
-
-### Desenvolver o editor SQL
-
-O bundle do editor fica em `my-gui/index.html` para que o aplicativo funcione offline e seja compatível com o atualizador. Depois de alterar suas dependências ou exports, rode `npm ci --prefix tools/sql-editor` e `npm run build --prefix tools/sql-editor`. Confira o bundle com `npm run check --prefix tools/sql-editor`.
-
-Os testes do parser e do plano de execução rodam com `node --test tests/sql-editor.test.cjs tests/plan.test.cjs tests/format.test.cjs tests/rewrite.test.cjs` e `python3 -m unittest discover -s tests`.
-
-## Dicas
-
-| Quero | Como |
+| Quero | Atalho |
 |---|---|
-| Ver um registro "em pé" (como `\G`) | botão **Vertical** no resultado |
-| Copiar o valor de uma célula | **Ctrl+clique** na célula do resultado |
-| Sugestões de tabela/coluna | digite; ou **Ctrl+Espaço** |
-| Executar só um trecho | selecione e **Ctrl+Enter** |
-| Ver o plano de execução | **Ctrl+E** (não executa a consulta) |
-| Formatar SQL | **Ctrl+Shift+F** (seleção ou consulta sob o cursor; desfaz com Ctrl+Z) |
-| Ver todos os atalhos | **F1** ou o botão **⌨** no topo |
-| Nova aba / fechar aba | **Ctrl+T** / **Ctrl+W** (ou **Alt+N** / **Alt+W**) |
-| Reabrir a última aba fechada | **Ctrl+Shift+T** |
-| Trocar de aba | **Ctrl+Tab** / **Ctrl+Shift+Tab**, ou **Ctrl+1…9** |
-| Comentar/descomentar linha | **Ctrl+/** |
+| Executar a consulta sob o cursor (ou a seleção) | **Ctrl+Enter** ou **F5** |
+| Executar o script inteiro | **Ctrl+Shift+Enter** |
+| Ver o plano de execução, sem executar | **Ctrl+E** |
+| Formatar o SQL | **Ctrl+Shift+F** |
+| Autocomplete | digite, ou **Ctrl+Espaço** |
+| Nova aba, fechar aba, reabrir a última fechada | **Ctrl+T**, **Ctrl+W**, **Ctrl+Shift+T** |
 | Histórico de consultas | **Alt+H** |
-| Terminal em vez de janela | `my nome_da_conexao` |
-| Nova / editar conexão | **＋** e **✎** na janela (ou `my -a`) |
-| Listar conexões | `my -l` |
+| Copiar o valor de uma célula | **Ctrl+clique** na célula |
+| Todos os atalhos | **F1** ou o botão **⌨** |
 
-A janela usa um perfil do Chrome só dela (`~/.config/my-gui/chrome`), isolado das suas extensões e logins; é isso que faz o ícone aparecer certo no dock.
+### Plano de execução
 
-As conexões ficam no `~/.myclirc` (permissão 600). As senhas nunca vão para a página, e o servidor só aceita conexões da própria máquina (`127.0.0.1`).
+Tecle **Ctrl+E** em qualquer consulta, inclusive `UPDATE` e `DELETE`. O app mostra como o MySQL vai executá-la, sem executar: as tabelas lidas inteiras ficam em vermelho e as que usam índice em verde. No topo aparecem os problemas encontrados, com o índice ou a reescrita sugeridos.
+
+![Plano de execução de uma consulta](docs/img/tela-plano.png)
+
+O [guia completo](docs/guia.md) explica a edição de registros, as chaves estrangeiras, os índices e todas as visões do plano de execução.
+
+### No terminal
+
+| Comando | O que faz |
+|---|---|
+| `arqer` | abre a janela |
+| `arqer nome` | abre o mycli no terminal, já conectado (`arqer nome banco` já entra no banco) |
+| `arqer -m` | escolhe a conexão num menu |
+| `arqer -a` | adiciona uma conexão pelo terminal |
+| `arqer -l` | lista as conexões |
+| `arqer --update` | atualiza o app |
+| `arqer --dbeaver` | importa as conexões MySQL do DBeaver |
+
+## Atualizar
+
+Você não precisa fazer nada além de um clique:
+
+- **No app:** quando sai uma versão nova, aparece o botão verde **⬆ Atualizar** no topo. Clique, veja o que mudou e confirme. Em poucos segundos a janela recarrega já na versão nova.
+- **Pelo Menu Iniciar:** **Atualizar Arqer DB**.
+- **No terminal:** `arqer --update`.
+
+O app procura versão nova ao abrir e a cada 6 horas. Para procurar agora, clique no número da versão, no canto de cima à direita.
+
+Ao atualizar, suas conexões, senhas, abas, SQL e histórico continuam onde estão. Se a versão nova não abrir, o app volta sozinho para a anterior.
+
+## Desinstalar
+
+Vá em **Configurações > Aplicativos > Aplicativos instalados > Arqer DB > Desinstalar**.
+
+As conexões (`%USERPROFILE%\.myclirc`) e as senhas (Gerenciador de Credenciais) ficam, para o caso de você reinstalar.
 
 ## Problemas comuns
 
-- **`my: command not found`** — abra um terminal novo (o instalador adicionou `~/.local/bin` ao PATH).
-- **Não conecta** — confira VPN/rede e o host/porta com `my -l`; o erro aparece no topo da janela.
-- **Log da janela:** `~/.cache/my-gui/log`.
+| O que aconteceu | O que fazer |
+|---|---|
+| `arqer` não é reconhecido | Abra um terminal novo; o instalador acabou de pôr o `arqer` no PATH. |
+| Não conecta | Confira a VPN, o host e a porta. O erro aparece no topo da janela. |
+| MySQL 8 sem SSL dá erro de autenticação | Edite a conexão (**✎**) e marque **Usar SSL**. |
+| Pede a senha toda vez | Edite a conexão (**✎**), digite a senha e salve. |
+| Apareceu uma caixa de erro ao abrir | Rode de novo a linha de [Instalar](#instalar). O detalhe fica em `%LOCALAPPDATA%\arqer-db\cache\log`. |
+| A atualização falhou | Normalmente é falta de internet ou o proxy. Use **Menu Iniciar > Atualizar Arqer DB** para ver a mensagem. |
+| Quero ver ou apagar uma senha salva | Painel de Controle > Gerenciador de Credenciais > Credenciais do Windows, itens `Arqer DB:<conexão>`. |
+
+## Para quem mantém
+
+- **Publicar uma versão nova:** basta dar push no `main`. Em até 6 horas, ou na hora para quem clicar no número da versão, todo mundo vê o botão **⬆ Atualizar**. A primeira linha de cada commit aparece na lista "O que mudou", então escreva para quem usa.
+- **Repositório público:** o atualizador e a instalação por uma linha acessam o GitHub sem login.
+- **Por dentro:** pastas, senhas, como a atualização funciona, Controle Inteligente de Aplicativos e testes estão em [docs/windows.md](docs/windows.md).
+
+## Créditos
+
+O Arqer DB nasceu do **[mycli-gui](https://github.com/JoaoVitorMirandaBandeira/mycli-gui)**, criado por **[João Vitor Miranda Bandeira](https://github.com/JoaoVitorMirandaBandeira)**, com contribuições de Pedro Lucas Lopes de Oliveira e Renan Filgueiras. O editor SQL, o plano de execução visual, a edição de registros e quase tudo o que você usa no app vêm de lá. Esta versão leva o projeto para o Windows, com outro visual.
+
+Também usa o [mycli](https://github.com/dbcli/mycli) para o terminal e o [PyMySQL](https://github.com/PyMySQL/PyMySQL) para falar com o banco. Para Linux, use o projeto original.
