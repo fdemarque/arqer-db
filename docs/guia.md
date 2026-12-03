@@ -4,7 +4,9 @@ Este guia cobre tudo o que o app faz. Para instalar, atualizar ou resolver um pr
 
 ## Conexões
 
-Clique no **＋** ao lado da lista de conexões e preencha nome, host, porta, usuário e senha. Clique em **Testar** para conferir e depois em **Salvar**. Para mudar ou apagar uma conexão, use o **✎**.
+Na barra lateral, clique em **＋ Nova conexão** e preencha nome, host, porta, usuário e senha. Clique em **Testar** para conferir e depois em **Salvar**. Para mudar ou apagar uma conexão, use o **✎** na linha dela.
+
+A barra lateral mostra uma árvore em camadas: **conexão → banco → Tabelas / Views**. A bolinha indica o estado (verde = conectado). Clique numa conexão desconectada para conectar, ou use o botão **⏻** para conectar e desconectar. Clicar num banco passa a usá-lo na aba atual; a seta ao lado só abre e fecha a lista. Clicar numa tabela abre os dados; ao passar o mouse aparecem **Estrutura** e **Índices**.
 
 No terminal, `arqer -a` faz as mesmas perguntas, e `arqer --dbeaver` traz todas as conexões MySQL do DBeaver.
 

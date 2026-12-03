@@ -34,16 +34,60 @@ button.pri kbd{background:transparent;color:inherit;border-color:currentColor;op
 #db{width:200px}
 #main{flex:1;display:flex;min-height:0}
 aside{background:var(--bg2);display:flex;flex-direction:column;min-height:0}
-#side{width:250px;border-right:1px solid var(--line)}
+#side{width:290px;border-right:1px solid var(--line)}
 #side.hide{display:none}
-#side input{margin:8px;width:calc(100% - 16px)}
-#tables{list-style:none;margin:0;padding:0 0 8px;overflow:auto;flex:1}
-#tables li{display:flex;align-items:center;padding:3px 10px;cursor:pointer;white-space:nowrap}
+.sbh{display:flex;align-items:center;gap:8px;padding:10px 10px 2px 14px}
+.sbh b{flex:1;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#side .sh input{margin:8px 0 8px 10px;width:auto}
+#tables{list-style:none;margin:0;padding:2px 0 10px;overflow:auto;flex:1}
+#tables li{display:flex;align-items:center;gap:6px;height:28px;margin:0 6px;padding:0 4px 0 calc(6px + var(--d,0)*16px);border-radius:6px;cursor:pointer;white-space:nowrap;position:relative;user-select:none}
 #tables li:hover{background:var(--bg3)}
-#tables .n{flex:1;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,monospace;font-size:12.5px}
+#tables li::before{content:"";position:absolute;top:0;bottom:0;left:calc(13px + (var(--d,0) - 1)*16px);border-left:1px solid var(--line);display:var(--guide,none)}
+#tables li[data-k=db],#tables li[data-k=grp],#tables li[data-k=t]{--guide:block}
+#tables .cv{flex:none;width:14px;height:14px;color:var(--mut);transition:transform .12s}
+#tables li.open>.cv{transform:rotate(90deg)}
+#tables .cv.no{visibility:hidden}
+#tables svg{display:block}
+#tables .ico{flex:none;width:16px;height:16px;color:var(--mut)}
+#tables .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#tables small{color:var(--mut);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+#tables .c{flex:none;color:var(--mut);font-size:11px;font-variant-numeric:tabular-nums;padding:0 4px}
+#tables li[data-k=conn]{height:34px;margin-top:4px}
+#tables li[data-k=conn] .n{font-weight:600;flex:0 1 auto;min-width:3ch}
+#tables li[data-k=conn] small{flex:0 1000 auto}
+#tables li[data-k=conn] .sp2{flex:1}
+#tables .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--nul)}
+#tables li.ok .dot{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+#tables li.busy .dot{background:var(--warn);animation:pulse 1s infinite alternate}
+#tables li.err .dot{background:var(--err)}
+@keyframes pulse{to{opacity:.35}}
+#tables li[data-k=conn].ok .ico{color:var(--fg)}
+#tables li[data-k=db] .ico{color:#d9a066}
+#tables li[data-k=db] .n{font-size:13px}
+#tables li[data-k=db].act{background:var(--sel2);box-shadow:inset 3px 0 0 var(--accb)}
+#tables li[data-k=db].act .n{color:var(--acc);font-weight:600}
+#tables li[data-k=grp] .n{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+#tables li[data-k=t] .ico{color:#c2410c;width:14px;height:14px}
+#tables li[data-k=t] .n{font-family:ui-monospace,monospace;font-size:12.5px}
 #tables li.view .n{font-style:italic;color:var(--mut)}
-#tables button{color:var(--mut);padding:0 4px;border:0;border-radius:4px;background:transparent}
+#tables li.view .ico{color:var(--tf)}
+#tables li.info{cursor:default;color:var(--mut);font-size:12px}
+#tables li.info:hover{background:none}
+#tables li.info.bad{color:var(--err);white-space:normal;height:auto;padding-block:4px}
+#tables button{flex:none;color:var(--mut);padding:0;width:24px;height:24px;border:0;border-radius:6px;background:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+#tables button svg{width:15px;height:15px}
 #tables button:hover{background:var(--line);color:var(--fg)}
+#tables li[data-k=t] button{visibility:hidden}
+#tables li[data-k=t]:hover button,#tables li[data-k=t] button:focus-visible{visibility:visible}
+#tables button.pw{color:var(--mut)}
+#tables li.ok button.pw{color:var(--ok)}
+#tables li.ok button.pw:hover{color:var(--err);background:#54000366}
+#tables li:not(.ok) button.pw:hover{color:var(--ok)}
+#tables .empty{flex-direction:column;align-items:stretch;height:auto;gap:10px;padding:18px 12px;cursor:default;white-space:normal;color:var(--mut);text-align:center}
+#tables .empty:hover{background:none}
+#ca{display:inline-flex;align-items:center;gap:5px;padding:3px 12px 3px 9px;font-size:12.5px;border-color:var(--accb);color:var(--acc)}
+#ca:hover{background:var(--sel2);border-color:var(--acc)}
+#ca svg{width:14px;height:14px}
 #cnt{padding:4px 10px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 #work{flex:1;display:flex;flex-direction:column;min-width:0}
 #tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--bg2);overflow-x:auto;flex:none}
@@ -159,7 +203,8 @@ dialog input{width:calc(100% - 24px);margin:12px}
 .hi:hover{background:var(--bg3)}
 .hi small{color:var(--mut);display:block}
 .hi code{white-space:pre-wrap;font:12.5px ui-monospace,monospace;display:block;max-height:5.6em;overflow:hidden}
-#cf{padding:18px 22px;width:min(460px,92vw);display:flex;flex-direction:column;gap:10px}
+#cd{width:min(500px,92vw)}
+#cf{padding:20px 24px;width:100%;display:flex;flex-direction:column;gap:10px}
 #cf h3{margin:0 0 4px}
 #cf label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut);flex:1}
 #cf input{width:100%;margin:0;color:var(--fg)}
@@ -191,6 +236,7 @@ tr.more td{text-align:center;color:var(--mut);background:var(--bg2)!important;cu
 #ver{font-size:12px;color:var(--mut);background:transparent;border:0;padding:0 4px;cursor:pointer}
 #ver:hover{color:var(--fg)}
 #upd{background:var(--ok);border-color:var(--ok);color:var(--okfg)}
+#run{margin-left:auto;white-space:nowrap}
 /* plano de execução (Visual Explain) */
 :root{--a-blue:#4f8bff;--a-green:#00a658;--a-yellow:#c9a91a;--a-orange:#ff8f0e;--a-red:#ff5449;--a-gray:#787878;--pv-edge:#5c5c5c;--pv-node:#141414;--pv-hot:#8f4747}
 .pblk{height:100%;display:flex;flex-direction:column;margin:0}
@@ -347,8 +393,8 @@ button.danger:hover{background:#54000399;border-color:#ff5449}
 button.pri.stop{background:#ff5449;border-color:#ff5449;color:#000}
 #upd{background:var(--ok);border-color:var(--ok);color:var(--okfg)}
 /* botões de ícone: sem contorno, redondos */
-#tg,#ca,#ce,#kb,#ab,#rf,.pv-x,#rec .rh button{border-color:transparent;background:transparent;color:#8f8f8f;border-radius:50%;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
-#tg:hover,#ca:hover,#ce:hover,#kb:hover,#ab:hover,#rf:hover,.pv-x:hover,#rec .rh button:hover{background:#ffffff14;color:#f0f0f0;border-color:transparent}
+#tg,#kb,#ab,#rf,.pv-x,#rec .rh button{border-color:transparent;background:transparent;color:#8f8f8f;border-radius:50%;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+#tg:hover,#kb:hover,#ab:hover,#rf:hover,.pv-x:hover,#rec .rh button:hover{background:#ffffff14;color:#f0f0f0;border-color:transparent}
 /* abas: rótulo e indicador na cor de destaque embaixo */
 #tabs{gap:0;padding:4px 8px 0;border-bottom:1px solid var(--line)}
 .tab{border-radius:0;padding:6px 14px 7px}
@@ -388,7 +434,6 @@ td.rn{color:var(--acc)}
   <button id="tg" title="Mostrar/ocultar tabelas">☰</button>
   <span class="logo"><img src="/icon.svg" alt="">arqer<b>db</b></span>
   <select id="alias" title="Conexão"></select>
-  <button id="ca" title="Nova conexão">＋</button><button id="ce" title="Editar esta conexão">✎</button>
   <input id="db" list="dbs" placeholder="banco (digite para filtrar)" autocomplete="off" title="Banco de dados">
   <datalist id="dbs"></datalist>
   <span id="st"><i></i><span>iniciando…</span></span>
@@ -404,8 +449,9 @@ td.rn{color:var(--acc)}
 </header>
 <div id="main">
   <aside id="side">
-    <div class="sh"><input id="tf" placeholder="filtrar tabelas…" autocomplete="off"><button id="rf" title="Recarregar tabelas e colunas (após criar/alterar tabelas)">⟳</button></div>
-    <ul id="tables"></ul>
+    <div class="sbh"><b>Conexões</b><button id="ca" type="button" title="Cadastrar uma nova conexão"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Nova conexão</button></div>
+    <div class="sh"><input id="tf" placeholder="filtrar bancos e tabelas…" autocomplete="off"><button id="rf" title="Recarregar bancos, tabelas e colunas (após criar/alterar tabelas)">⟳</button></div>
+    <ul id="tables" role="tree" aria-label="Conexões, bancos e tabelas"></ul>
     <div id="cnt"></div>
   </aside>
   <section id="work">
@@ -764,8 +810,10 @@ async function setAlias(a,keepDb){
   drawTables();
   const cd=S.dbsCache[a];
   if(cd){S.dbs=cd;$('#dbs').innerHTML=cd.map(d=>`<option value="${esc(d)}">`).join('')}
-  setStatus('conectando…','warn');
+  for(const k of [...S.openDb])if(!k.startsWith(a+'|'))S.openDb.delete(k);   // ao trocar de conexão, recolhe as tabelas das outras
+  setStatus('conectando…','warn');S.open[a]=true;setConn(a,'busy');
   const r=await apiPw('/api/databases',{alias:a});
+  setConn(a,r.error?'err':'ok');
   if(S.alias!==a)return;
   // sem conexão (VPN fora etc.): limpa só o cabeçalho; a aba mantém o banco para a próxima tentativa
   if(r.error){setStatus(r.error,'err');$('#dbs').innerHTML='';S.db='';$('#db').value='';return}
@@ -774,11 +822,13 @@ async function setAlias(a,keepDb){
   $('#dbs').innerHTML=r.databases.map(d=>`<option value="${esc(d)}">`).join('');
   S.dbs=r.databases;setStatus('conectado','ok');
   const want=keepDb&&r.databases.includes(keepDb)?keepDb:(r.db||'');
+  if(want)S.openDb.add(a+'|'+want);
   await setDb(want);
 }
 function setDbValue(d){S.db=d;$('#db').value=d;stampTabConn()}
 async function setDb(d){
-  setDbValue(d);if(S.alias)S.lastDb[S.alias]=d;save();drawTabs();
+  const was=S.alias+'|'+S.db;
+  setDbValue(d);if(d&&S.alias){const k=S.alias+'|'+d;if(k!==was){S.openDb.delete(was);S.openDb.add(k)}}if(S.alias)S.lastDb[S.alias]=d;save();drawTabs();
   const e=d?ent(d):null;
   S.tables=(e&&e.tables)||[];drawTables();   // cache na hora; abaixo revalida em segundo plano
   if(!d)return;
@@ -790,41 +840,136 @@ async function setDb(d){
   if(!same){S.tables=r.tables;drawTables()}
 }
 function invalidate(db){const e=S.cache[ck(db)];if(e){e.cols={};e.pend.clear();e.names=null;e.fks={}}}
-$('#rf').addEventListener('click',()=>{if(!S.db)return;invalidate(S.db);setDb(S.db);toast('Recarregando…')});
+$('#rf').addEventListener('click',()=>{
+  if(!S.alias)return;
+  for(const k of Object.keys(S.cache))if(k.startsWith(S.alias+'|')&&k!==ck(S.db)){delete S.cache[k].tables;S.cache[k].tl=false}
+  if(S.db)invalidate(S.db);
+  setAlias(S.alias,S.db);toast('Recarregando…');
+});
 $('#alias').addEventListener('change',e=>setAlias(e.target.value,S.lastDb[e.target.value]));
 $('#db').addEventListener('change',e=>{const v=e.target.value.trim();if(!v)return setDb('');if(S.dbs&&S.dbs.includes(v))setDb(v);else{toast('Banco não encontrado');e.target.value=S.db}});
 $('#db').addEventListener('focus',e=>e.target.select());
 let highlightedTables;
+/* ---------- árvore lateral: conexão → banco → tabelas / views ---------- */
+const SV=(d,w=1.5)=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC={
+  cv:SV('<path d="M6 4l4 4-4 4"/>',1.8),
+  srv:SV('<rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/><path d="M4.5 4.75h.01M4.5 11.25h.01" stroke-width="2"/>'),
+  db:SV('<ellipse cx="8" cy="3.6" rx="5.2" ry="1.9"/><path d="M2.8 3.6v8.8c0 1 2.3 1.9 5.2 1.9s5.2-.9 5.2-1.9V3.6M2.8 8c0 1 2.3 1.9 5.2 1.9s5.2-.9 5.2-1.9"/>'),
+  tbl:SV('<rect x="2" y="3" width="12" height="10" rx="1.3"/><path d="M2 6.5h12M6.5 6.5V13"/>'),
+  view:SV('<path d="M1.8 8s2.3-4.3 6.2-4.3S14.2 8 14.2 8s-2.3 4.3-6.2 4.3S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/>'),
+  grp:SV('<path d="M2 4.5c0-.6.4-1 1-1h3.2l1.3 1.5H13c.6 0 1 .4 1 1v6c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z"/>'),
+  pw:SV('<path d="M8 2.2v5.3"/><path d="M4.6 4.4a5 5 0 1 0 6.8 0"/>',1.7),
+  ed:SV('<path d="M10.6 2.6l2.8 2.8L6 12.8l-3.4.6.6-3.4z"/>'),
+  info:SV('<circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 5h.01" stroke-width="1.8"/>'),
+  idx:SV('<path d="M3 4h10M3 8h10M3 12h6"/>'),
+};
+S.conn={};S.open={};S.openDb=new Set();S.grpShut=new Set();S.tl={};
+function setConn(a,st){if(S.conn[a]===st)return;S.conn[a]=st;drawTables()}
+function tablesOf(a,d){return a===S.alias&&d===S.db?S.tables:(S.cache[a+'|'+d]?.tables||null)}
+function loadTablesOf(a,d){
+  const k=a+'|'+d;if(S.tl[k])return;S.tl[k]=1;
+  apiPw('/api/tables',{alias:a,db:d}).then(r=>{
+    delete S.tl[k];
+    if(r.error){toast(r.error);S.openDb.delete(k)}else entOf(a,d).tables=r.tables;
+    drawTables();
+  });
+}
+async function connectAlias(a){
+  S.open[a]=true;
+  if(a===S.alias){await setAlias(a,S.db||S.lastDb[a]);return}
+  // conectar outra conexão a torna a ativa da aba atual (mesmo comportamento do seletor do topo)
+  await setAlias(a,S.lastDb[a]);
+}
+async function disconnectAlias(a){
+  if(S.tabs.some(t=>t.running&&t.qalias===a))return toast('Há uma consulta rodando nesta conexão');
+  await api('/api/disconnect',{alias:a});
+  S.conn[a]='off';S.open[a]=false;
+  for(const k of [...S.openDb])if(k.startsWith(a+'|'))S.openDb.delete(k);
+  if(a===S.alias)setStatus('desconectado','');
+  drawTables();toast('Desconectado de '+a);
+}
 function drawTables(){
   if(highlightedTables!==S.tables){
     highlightedTables=S.tables;
     editor.dispatch({effects:tableNamesChanged.of(new Set(S.tables.map(([name])=>name.toLowerCase())))});
   }
   const f=$('#tf').value.trim().toLowerCase();
-  const list=S.tables.filter(t=>t[0].toLowerCase().includes(f));
-  $('#tables').innerHTML=list.slice(0,3000).map(([name,type])=>{
-    const n=esc(name),view=type==='VIEW';
-    const indexes=view?'':`<button type="button" data-index title="Índices (SHOW INDEX)" aria-label="Índices de ${n}">≡</button>`;
-    return `<li data-t="${n}" class="${view?'view':''}" title="${n}"><span class="n">${n}</span><button type="button" data-d title="Estrutura (DESCRIBE)" aria-label="Estrutura de ${n}">ⓘ</button>${indexes}</li>`;
-  }).join('');
-  $('#cnt').textContent=S.tables.length?`${list.length}/${S.tables.length} tabelas`:(S.db?'sem tabelas':'escolha um banco');
+  const out=[];
+  if(!(S.aliases||[]).length){
+    $('#tables').innerHTML=`<li class="empty"><span>Nenhuma conexão cadastrada.</span><button type="button" class="pri" data-act="new" style="width:auto;height:auto;padding:6px 14px;color:var(--accfg);background:var(--acc)">＋ Adicionar conexão</button></li>`;
+    $('#cnt').textContent='';return;
+  }
+  for(const al of S.aliases||[]){
+    const a=al.name,ea=esc(a),st=S.conn[a]||'off',on=st==='ok',open=!!S.open[a]&&(on||st==='busy'||st==='err');
+    const hp=`${al.host}:${al.port}`,tip=on?`${a} · ${hp} — conectado (clique para recolher/expandir)`:st==='busy'?`${a} · ${hp} — conectando…`:`${a} · ${hp} — desconectado (clique para conectar)`;
+    out.push(`<li data-k="conn" data-a="${ea}" class="${st}${open?' open':''}" style="--d:0" role="treeitem" aria-expanded="${open}" title="${esc(tip)}"><span class="cv">${IC.cv}</span><span class="dot"></span><span class="ico">${IC.srv}</span><span class="n">${ea}</span><span class="sp2"></span><button type="button" class="pw" data-act="pw" title="${on?'Desconectar':'Conectar'}" aria-label="${on?'Desconectar de':'Conectar a'} ${ea}">${IC.pw}</button><button type="button" data-act="edit" title="Editar conexão" aria-label="Editar ${ea}">${IC.ed}</button></li>`);
+    if(!open)continue;
+    if(st==='busy'&&!S.dbsCache[a]){out.push(`<li class="info" style="--d:1">conectando…</li>`);continue}
+    if(st==='err'){out.push(`<li class="info bad" style="--d:1">não foi possível conectar — clique em ⏻ para tentar de novo</li>`);continue}
+    const dbs=S.dbsCache[a]||[];
+    let shown=0;
+    for(const d of dbs){
+      const k=a+'|'+d,dOpen=S.openDb.has(k),tl=tablesOf(a,d);
+      const match=!f||d.toLowerCase().includes(f)||(dOpen&&tl&&tl.some(t=>t[0].toLowerCase().includes(f)));
+      if(!match)continue;shown++;
+      const act=a===S.alias&&d===S.db,ed=esc(d);
+      out.push(`<li data-k="db" data-a="${ea}" data-d="${ed}" class="${dOpen?'open':''}${act?' act':''}" style="--d:1" role="treeitem" aria-expanded="${dOpen}" title="${act?'Banco em uso nesta aba':'Clique para usar este banco'}"><span class="cv" data-act="tog">${IC.cv}</span><span class="ico">${IC.db}</span><span class="n">${ed}</span>${tl?`<span class="c">${tl.length}</span>`:''}</li>`);
+      if(!dOpen)continue;
+      if(!tl){out.push(`<li class="info" style="--d:2">carregando…</li>`);loadTablesOf(a,d);continue}
+      const list=tl.filter(t=>!f||t[0].toLowerCase().includes(f));
+      const groups=[['BASE TABLE','Tabelas',list.filter(t=>t[1]!=='VIEW')],['VIEW','Views',list.filter(t=>t[1]==='VIEW')]];
+      if(!tl.length)out.push(`<li class="info" style="--d:2">sem tabelas</li>`);
+      for(const [gk,gl,items] of groups){
+        if(!items.length)continue;
+        const g=k+'|'+gk,gOpen=!S.grpShut.has(g);
+        out.push(`<li data-k="grp" data-g="${esc(g)}" class="${gOpen?'open':''}" style="--d:2" role="treeitem" aria-expanded="${gOpen}"><span class="cv">${IC.cv}</span><span class="ico">${IC.grp}</span><span class="n">${gl}</span><span class="c">${items.length}${f?'/'+tl.filter(t=>(t[1]==='VIEW')===(gk==='VIEW')).length:''}</span></li>`);
+        if(!gOpen)continue;
+        for(const [name,type] of items.slice(0,3000)){
+          const n=esc(name),view=type==='VIEW';
+          const indexes=view?'':`<button type="button" data-act="idx" title="Índices (SHOW INDEX)" aria-label="Índices de ${n}">${IC.idx}</button>`;
+          out.push(`<li data-k="t" data-a="${ea}" data-d="${ed}" data-t="${n}" class="${view?'view':''}" style="--d:3" role="treeitem" title="${n} — clique para abrir os dados"><span class="ico">${view?IC.view:IC.tbl}</span><span class="n">${n}</span><button type="button" data-act="desc" title="Estrutura (DESCRIBE)" aria-label="Estrutura de ${n}">${IC.info}</button>${indexes}</li>`);
+        }
+      }
+    }
+    if(!shown)out.push(`<li class="info" style="--d:1">${dbs.length?'nenhum banco corresponde ao filtro':'nenhum banco'}</li>`);
+  }
+  const keep=$('#tables').scrollTop;
+  $('#tables').innerHTML=out.join('');$('#tables').scrollTop=keep;
+  const all=S.tables.length,n=f?S.tables.filter(t=>t[0].toLowerCase().includes(f)).length:all;
+  $('#cnt').textContent=S.alias?(S.db?`${S.alias} · ${S.db} — ${f?n+'/':''}${all} tabelas`:`${S.alias} — escolha um banco`):'escolha uma conexão';
 }
 $('#tf').addEventListener('input',drawTables);
-$('#tables').addEventListener('click',e=>{
-  const li=e.target.closest('li');
-  if(!li)return;
-  const name=li.dataset.t;
-  if(e.target.closest('[data-d]'))newTab(`DESCRIBE ${bq(name)};`,'∷ '+name,true);
-  else if(e.target.closest('[data-index]')){
-    const {alias,db}=tabConn(cur());
-    if(!db)return;
-    const sql=`SHOW INDEX FROM ${bq(name)} FROM ${bq(db)};`;
-    newTab(sql,'Índices · '+name,true).indexes={alias,db,table:name,sql};
+$('#tables').addEventListener('click',async e=>{
+  const li=e.target.closest('li');if(!li)return;
+  const act=e.target.closest('[data-act]')?.dataset.act,k=li.dataset.k,a=li.dataset.a;
+  if(act==='new')return openConn(false);
+  if(k==='conn'){
+    if(act==='edit')return openConn(true,a);
+    const st=S.conn[a]||'off';
+    if(act==='pw')return st==='ok'?disconnectAlias(a):connectAlias(a);
+    if(st==='ok'||st==='err'&&S.open[a]){S.open[a]=!S.open[a];return drawTables()}
+    if(st!=='busy')return connectAlias(a);
+    return;
+  }
+  if(k==='grp'){const g=li.dataset.g;S.grpShut.has(g)?S.grpShut.delete(g):S.grpShut.add(g);return drawTables()}
+  if(k==='db'){
+    const d=li.dataset.d,key=a+'|'+d,isAct=a===S.alias&&d===S.db;
+    if(act==='tog'||isAct){S.openDb.has(key)?S.openDb.delete(key):S.openDb.add(key);return drawTables()}
+    S.openDb.add(key);
+    if(a!==S.alias)await setAlias(a,d);else await setDb(d);
+    return;
+  }
+  if(k!=='t')return;
+  const name=li.dataset.t,conn={alias:a,db:li.dataset.d};
+  if(act==='desc')newTab(`DESCRIBE ${bq(name)};`,'∷ '+name,true,conn);
+  else if(act==='idx'){
+    const sql=`SHOW INDEX FROM ${bq(name)} FROM ${bq(conn.db)};`;
+    newTab(sql,'Índices · '+name,true,conn).indexes={...conn,table:name,sql};
   }else{
     const sql=`SELECT * FROM ${bq(name)} LIMIT 200;`;
-    const t=newTab(sql,name,true);
-    const {alias,db}=tabConn(t);
-    t.table={name,sql,alias,db,insertable:!li.classList.contains('view')};
+    const t=newTab(sql,name,true,conn);
+    t.table={name,sql,...conn,insertable:!li.classList.contains('view')};
   }
   run();
 });
@@ -875,6 +1020,7 @@ async function run(script=false){
   drawTabs();updateRun();startTick();
   const request={alias:t.qalias,db:indexTarget?.db||db,sql,table,indexTable:indexTarget?.table,limit:+$('#limit').value};
   const r=await apiPw('/api/query',{...request,qid:t.qid});
+  if(!r.error&&S.conn[request.alias]!=='ok')setConn(request.alias,'ok');
   t.running=false;
   t.results=r.results||[];t.error=r.error||null;
   if(indexTarget&&t.results[0]?.columns.length){
@@ -1923,14 +2069,14 @@ S.aliases=[];
 async function loadAliases(want){
   const r=await api('/api/aliases');S.aliases=r.aliases||[];
   $('#alias').innerHTML=S.aliases.map(a=>`<option value="${esc(a.name)}">${esc(a.name)} — ${esc(a.host)}:${a.port}</option>`).join('');
-  $('#ce').disabled=!S.aliases.length;
-  if(!S.aliases.length){setStatus('Nenhuma conexão — clique em ＋','err');return null}
+  drawTables();
+  if(!S.aliases.length){setStatus('Nenhuma conexão — clique em Nova conexão','err');return null}
   const names=S.aliases.map(a=>a.name);
   const a=names.includes(want)?want:names[0];$('#alias').value=a;return a;
 }
 let CD={edit:false};
-function openConn(edit){
-  const a=edit?S.aliases.find(x=>x.name===S.alias):null;
+function openConn(edit,name=S.alias){
+  const a=edit?S.aliases.find(x=>x.name===name):null;
   if(edit&&!a)return;
   CD.edit=!!a;
   $('#ct').textContent=a?`Editar conexão “${a.name}”`:'Nova conexão';
@@ -1943,7 +2089,6 @@ function openConn(edit){
 function cmsg(t,k){const e=$('#cm');e.textContent=t;e.className=k||''}
 const cbody=()=>({name:$('#cn').value.trim(),host:$('#ch').value.trim(),port:+$('#cp').value||3306,user:$('#cu').value,ssl:$('#cs').checked,password:(CD.edit&&!$('#cw').value)?null:$('#cw').value});
 $('#ca').addEventListener('click',()=>openConn(false));
-$('#ce').addEventListener('click',()=>openConn(true));
 $('#cc').addEventListener('click',()=>$('#cd').close());
 $('#ctest').addEventListener('click',async()=>{
   cmsg('Testando…');const r=await api('/api/alias/test',cbody());
@@ -1955,7 +2100,7 @@ $('#cf').addEventListener('submit',async e=>{
   if(r.error)return cmsg(r.error,'bad');
   $('#cd').close();
   const a=await loadAliases(b.name);toast('Conexão salva');
-  if(a)await setAlias(a,'')
+  if(a)await setAlias(a,CD.edit&&a===S.alias?S.db:'')
 });
 $('#cx').addEventListener('click',async()=>{
   const n=$('#cn').value;
@@ -1963,6 +2108,7 @@ $('#cx').addEventListener('click',async()=>{
   const r=await api('/api/alias/delete',{name:n});
   if(r.error)return cmsg(r.error,'bad');
   $('#cd').close();
+  delete S.conn[n];delete S.open[n];delete S.dbsCache[n];
   const a=await loadAliases('');toast('Conexão excluída');
   if(a)await setAlias(a,'');else{S.alias='';S.tables=[];drawTables();setDbValue('');drawTabs()}
 });

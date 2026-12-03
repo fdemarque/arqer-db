@@ -39,7 +39,7 @@ Com git: `git clone https://github.com/fdemarque/arqer-db.git`, depois `.\instal
 ## Começar a usar
 
 1. Abra pelo **Menu Iniciar > Arqer DB** ou digite `arqer` num terminal.
-2. Clique no **＋** ao lado da lista de conexões, preencha nome, host, porta, usuário e senha, clique em **Testar** e depois em **Salvar**.
+2. Clique em **＋ Nova conexão** na barra lateral, preencha nome, host, porta, usuário e senha, clique em **Testar** e depois em **Salvar**.
 3. Escolha o banco no topo. Clique numa tabela à esquerda para abrir, ou escreva o SQL e tecle **Ctrl+Enter**.
 
 Já tem as conexões no DBeaver? Traga todas de uma vez, num terminal:
@@ -108,8 +108,8 @@ As conexões (`%USERPROFILE%\.myclirc`) e as senhas (Gerenciador de Credenciais)
 |---|---|
 | `arqer` não é reconhecido | Abra um terminal novo; o instalador acabou de pôr o `arqer` no PATH. |
 | Não conecta | Confira a VPN, o host e a porta. O erro aparece no topo da janela. |
-| MySQL 8 sem SSL dá erro de autenticação | Edite a conexão (**✎**) e marque **Usar SSL**. |
-| Pede a senha toda vez | Edite a conexão (**✎**), digite a senha e salve. |
+| MySQL 8 sem SSL dá erro de autenticação | Edite a conexão (**✎** na barra lateral) e marque **Usar SSL**. |
+| Pede a senha toda vez | Edite a conexão (**✎** na barra lateral), digite a senha e salve. |
 | Apareceu uma caixa de erro ao abrir | Rode de novo a linha de [Instalar](#instalar). O detalhe fica em `%LOCALAPPDATA%\arqer-db\cache\log`. |
 | A atualização falhou | Normalmente é falta de internet ou o proxy. Use **Menu Iniciar > Atualizar Arqer DB** para ver a mensagem. |
 | Quero ver ou apagar uma senha salva | Painel de Controle > Gerenciador de Credenciais > Credenciais do Windows, itens `Arqer DB:<conexão>`. |

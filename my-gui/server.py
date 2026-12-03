@@ -1092,6 +1092,10 @@ def api(path, d):
         pool.pw[alias] = d.get('password', '')
         pool.drop(alias)
         return {}
+    if path == '/api/disconnect':
+        # fecha as conexões abertas do alias; a senha digitada fica em memória para reconectar
+        pool.drop(alias)
+        return {}
     if path == '/api/databases':
         rows = simple(alias, None, 'SHOW DATABASES')
         return dict(databases=sorted((r[0] for r in rows), key=str.lower),
