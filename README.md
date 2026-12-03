@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/img/logo.svg" width="300" alt="Arqer DB"></p>
+<p align="center"><img src="docs/img/logo.svg" width="128" alt="Arqer DB"></p>
 
 <p align="center">Cliente MySQL leve para Windows: abre rápido, não pesa e tem tudo o que você usa no dia a dia.</p>
 

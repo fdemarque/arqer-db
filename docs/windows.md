@@ -84,7 +84,7 @@ Com ele ligado, o Windows bloqueia executáveis e DLLs sem assinatura e sem repu
 ## Visual e ícone
 
 - **Visual:** neutro e só no tema escuro: fundo preto, cinzas sem tom e destaque em laranja fluorescente (`#ff6b1a`). Botões em pílula, botões de ícone redondos, abas com indicador embaixo, aviso no estilo snackbar e barras de rolagem finas.
-- **Ícone:** um "A" em forma de ponta de flecha, cuja barra é o disco de um banco de dados, em laranja sobre um quadrado preto. O logo com o nome fica em `docs\img\logo.svg`. O `windows\my-gui.ico` é gerado do `my-gui\my-gui.svg` com `python windows\make_ico.py`.
+- **Ícone e logo:** um dado D4 laranja visto de cima, com as 3 faces à mostra e um 4 em cada uma, sobre um quadrado preto. O logo, sem texto, fica em `docs\img\logo.svg`. Em até 40 px (cabeçalho do app, ícones pequenos do `.ico`) os números somem, por um `@media` dentro do próprio SVG, porque viram ruído. O `windows\my-gui.ico` é gerado do `my-gui\my-gui.svg` com `python windows\make_ico.py`.
 
 ## Testes
 

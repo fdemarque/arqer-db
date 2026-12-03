@@ -15,7 +15,6 @@ body{background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI",system-ui,-ap
 .mono,table.g,.kv,.q{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Menlo,monospace;font-size:13px}
 header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);flex-wrap:wrap}
 header .logo{display:inline-flex;align-items:center;gap:8px;margin:0 6px 0 2px;color:#9a9a9a;font:700 17px "Segoe UI",system-ui,sans-serif;letter-spacing:-.2px;white-space:nowrap}
-header .logo b{color:var(--logo);font-weight:700;margin-left:4px}
 header .logo img{width:31px;height:31px;display:block}
 select,input,button{font:inherit;color:var(--fg);background:#ffffff0a;border:1px solid var(--line);border-radius:var(--r);padding:5px 9px}
 select option{background:var(--bg2)}
@@ -432,7 +431,7 @@ td.rn{color:var(--acc)}
 <body>
 <header>
   <button id="tg" title="Mostrar/ocultar tabelas">☰</button>
-  <span class="logo"><img src="/icon.svg" alt="">arqer<b>db</b></span>
+  <span class="logo" title="Arqer DB"><img src="/icon.svg" alt="Arqer DB"></span>
   <select id="alias" title="Conexão"></select>
   <input id="db" list="dbs" placeholder="banco (digite para filtrar)" autocomplete="off" title="Banco de dados">
   <datalist id="dbs"></datalist>

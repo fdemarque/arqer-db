@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Arqer DB: um "A" em forma de ponta de flecha; a barra do A é o disco de um banco de dados. -->
+  <!-- Arqer DB: um dado D4 visto de cima, com as 3 faces à mostra. -->
+  <style>@media (max-width: 40px) { #numeros { display: none } }</style>
   <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="#0b0b0b" stroke="#2b2b2b" stroke-width="3"/>
-  <path fill="#ff6b1a" d="M32 8.5 54 54.5H43.6L32 29.2 20.4 54.5H10Z"/>
-  <ellipse cx="32" cy="42.5" rx="11.5" ry="4" fill="#0b0b0b" stroke="#ff6b1a" stroke-width="3.2"/>
+  <g stroke-linejoin="round" stroke-width="2.4">
+    <path fill="#ffa15c" stroke="#ffa15c" d="M32 10.5 32 37 9.05 50.25Z"/>
+    <path fill="#ff6b1a" stroke="#ff6b1a" d="M32 10.5 54.95 50.25 32 37Z"/>
+    <path fill="#c94a0c" stroke="#c94a0c" d="M9.05 50.25 32 37 54.95 50.25Z"/>
+  </g>
+  <path fill="none" stroke="#0b0b0b" stroke-opacity=".35" stroke-width="1" d="M32 10.5V37M9.05 50.25 32 37 54.95 50.25"/>
+  <g id="numeros" fill="#1a0800" font-family="'Segoe UI',Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle">
+    <text transform="translate(32 44.8) translate(0 3.6)">4</text>
+    <text transform="translate(25.25 33.1) rotate(120) translate(0 3.6)">4</text>
+    <text transform="translate(38.75 33.1) rotate(-120) translate(0 3.6)">4</text>
+  </g>
 </svg>
